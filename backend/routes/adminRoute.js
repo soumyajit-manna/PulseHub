@@ -2,10 +2,13 @@ import express from "express";
 import {
   addDoctor,
   allDoctors,
+  patientsAdmin,
   appointmentsAdmin,
   loginAdmin,
   appointmentCancel,
   adminDashboard,
+  deleteDoctor,
+  markRefundProcessed,
 } from "../controllers/adminController.js";
 import upload from "../middlewares/multer.js";
 import authAdmin from "../middlewares/authAdmin.js";
@@ -16,9 +19,12 @@ const adminRouter = express.Router();
 adminRouter.post("/add-doctor", authAdmin, upload.single("image"), addDoctor);
 adminRouter.post("/login", loginAdmin);
 adminRouter.post("/all-doctors", authAdmin, allDoctors);
+adminRouter.get("/patients", authAdmin, patientsAdmin);
+adminRouter.post("/delete-doctor", authAdmin, deleteDoctor);
 adminRouter.post("/change-availability", authAdmin, changeAvailablity);
 adminRouter.get("/appointments", authAdmin, appointmentsAdmin);
 adminRouter.post("/cancel-appointment", authAdmin, appointmentCancel);
+adminRouter.post("/mark-refund-processed", authAdmin, markRefundProcessed);
 adminRouter.get("/dashboard", authAdmin, adminDashboard);
 
 export default adminRouter;

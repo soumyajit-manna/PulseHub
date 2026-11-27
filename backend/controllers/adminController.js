@@ -5,6 +5,10 @@ import doctorModel from "../models/doctorModel.js";
 import jwt from "jsonwebtoken";
 import appointmentModel from "../models/appointmentModel.js";
 import userModel from "../models/userModel.js";
+import {
+  getAppointmentEmailParams,
+  scheduleUserNotification,
+} from "../services/userEmailService.js";
 
 // API for adding doctor
 const addDoctor = async (req, res) => {
@@ -118,6 +122,37 @@ const allDoctors = async (req, res) => {
   }
 };
 
+// API to get the patient directory for the admin panel
+const patientsAdmin = async (req, res) => {
+  try {
+    const patients = await userModel
+      .find({})
+      .select("_id name email phone gender dob")
+      .sort({ name: 1 });
+    res.json({ success: true, patients });
+  } catch (error) {
+    console.log(error);
+    res.json({ success: false, message: error.message });
+  }
+};
+
+// API for deleting a doctor profile from the admin panel
+const deleteDoctor = async (req, res) => {
+  try {
+    const { docId } = req.body;
+    const doctor = await doctorModel.findByIdAndDelete(docId);
+
+    if (!doctor) {
+      return res.json({ success: false, message: "Doctor does not exist" });
+    }
+
+    res.json({ success: true, message: "Doctor profile deleted" });
+  } catch (error) {
+    console.log(error);
+    res.json({ success: false, message: error.message });
+  }
+};
+
 //API to get all appointment list
 const appointmentsAdmin = async (req, res) => {
   try {
@@ -135,9 +170,17 @@ const appointmentCancel = async (req, res) => {
     const { appointmentId } = req.body;
 
     const appointmentData = await appointmentModel.findById(appointmentId);
+    if (!appointmentData) {
+      return res.json({ success: false, message: "Appointment does not exist" });
+    }
+
+    if (appointmentData.cancelled) {
+      return res.json({ success: false, message: "Appointment already cancelled" });
+    }
 
     await appointmentModel.findByIdAndUpdate(appointmentId, {
       cancelled: true,
+      refundStatus: appointmentData.payment ? "pending" : "none",
     });
 
     //releasing doctor slot
@@ -145,15 +188,73 @@ const appointmentCancel = async (req, res) => {
 
     const doctorData = await doctorModel.findById(docId);
 
-    let slots_booked = doctorData.slots_booked;
+    if (doctorData) {
+      const slots_booked = doctorData.slots_booked;
 
-    slots_booked[slotDate] = slots_booked[slotDate].filter(
-      (e) => e !== slotTime
-    );
-
-    await doctorModel.findByIdAndUpdate(docId, { slots_booked });
+      if (slots_booked[slotDate]) {
+        slots_booked[slotDate] = slots_booked[slotDate].filter(
+          (e) => e !== slotTime
+        );
+        await doctorModel.findByIdAndUpdate(docId, { slots_booked });
+      }
+    }
 
     res.json({ success: true, message: "Appointment Cancelled" });
+  } catch (error) {
+    console.log(error);
+    res.json({ success: false, message: error.message });
+  }
+};
+
+// API for an admin to confirm that a cancelled appointment refund was issued
+const markRefundProcessed = async (req, res) => {
+  try {
+    const { appointmentId } = req.body;
+    const appointmentData = await appointmentModel.findById(appointmentId);
+
+    if (!appointmentData) {
+      return res.json({ success: false, message: "Appointment does not exist" });
+    }
+
+    if (!appointmentData.cancelled || !appointmentData.payment) {
+      return res.json({
+        success: false,
+        message: "Only cancelled, paid appointments can be marked as refunded",
+      });
+    }
+
+    if (appointmentData.refundStatus === "processed") {
+      return res.json({ success: true, message: "Refund already marked as processed" });
+    }
+
+    const updatedAppointment = await appointmentModel.findByIdAndUpdate(
+      appointmentId,
+      { refundStatus: "processed" },
+      { new: true }
+    );
+
+    if (!updatedAppointment) {
+      return res.json({ success: false, message: "Appointment does not exist" });
+    }
+
+    const appointmentEmailParams = getAppointmentEmailParams(appointmentData);
+    scheduleUserNotification("refundProcessed", appointmentData.userData, {
+      ...appointmentEmailParams,
+      email_subject: "Your appointment refund has been processed",
+      notification_type: "Refund processed",
+      notification_title: "Your refund has been marked as processed.",
+      notification_message:
+        `A refund of ${appointmentEmailParams.currency} ${appointmentEmailParams.consultation_fee} has been marked as processed. Please allow 4–5 business days for it to appear in your original payment account.`,
+      appointment_status: "Cancelled",
+      payment_status: "Paid",
+      refund_status: "Processed",
+      refund_amount: appointmentEmailParams.consultation_fee,
+      refund_timeline:
+        "Please allow 4–5 business days for the refund to appear in your original payment account.",
+      payment_reference: "Not available",
+    });
+
+    res.json({ success: true, message: "Refund marked as processed" });
   } catch (error) {
     console.log(error);
     res.json({ success: false, message: error.message });
@@ -185,7 +286,10 @@ export {
   addDoctor,
   loginAdmin,
   allDoctors,
+  patientsAdmin,
+  deleteDoctor,
   appointmentsAdmin,
   appointmentCancel,
+  markRefundProcessed,
   adminDashboard,
 };

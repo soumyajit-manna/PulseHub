@@ -93,8 +93,13 @@ const appointmentCancel = async (req, res) => {
     const appointmentData = await appointmentModel.findById(appointmentId);
 
     if (appointmentData && appointmentData.docId === docId) {
+      if (appointmentData.cancelled) {
+        return res.json({ success: false, message: "Appointment already cancelled" });
+      }
+
       await appointmentModel.findByIdAndUpdate(appointmentId, {
         cancelled: true,
+        refundStatus: appointmentData.payment ? "pending" : "none",
       });
       return res.json({ success: true, message: "Appointment Cancelled" });
     } else {
@@ -159,9 +164,80 @@ const doctorProfile = async (req, res) => {
 // API to update doctor data for doctor panel
 const updateDoctorProfile = async (req, res) => {
   try {
-    const { docId, fees, address, available } = req.body;
-    await doctorModel.findByIdAndUpdate(docId, { fees, address, available });
-    res.json({ success: true, message: "Profile Updated" });
+    const { docId, fees, degree, experience, address, available, about } =
+      req.body;
+    const consultationFee = Number(fees);
+
+    if (!Number.isFinite(consultationFee) || consultationFee <= 0) {
+      return res.json({
+        success: false,
+        message: "Please enter a valid consultation fee",
+      });
+    }
+
+    if (
+      typeof degree !== "string" ||
+      !degree.trim() ||
+      typeof experience !== "string" ||
+      !experience.trim() ||
+      typeof about !== "string" ||
+      !about.trim() ||
+      !address ||
+      typeof address.line1 !== "string" ||
+      !address.line1.trim() ||
+      typeof available !== "boolean"
+    ) {
+      return res.json({
+        success: false,
+        message: "Please complete all required profile details",
+      });
+    }
+
+    const updatedProfile = await doctorModel
+      .findByIdAndUpdate(
+        docId,
+        {
+          fees: consultationFee,
+          degree: degree.trim(),
+          experience: experience.trim(),
+          address: {
+            line1: address.line1.trim(),
+            line2:
+              typeof address.line2 === "string" ? address.line2.trim() : "",
+          },
+          available,
+          about: about.trim(),
+        },
+        { new: true, runValidators: true }
+      )
+      .select("-password");
+
+    if (!updatedProfile) {
+      return res.json({ success: false, message: "Doctor does not exist" });
+    }
+
+    res.json({
+      success: true,
+      message: "Profile Updated",
+      profileData: updatedProfile,
+    });
+  } catch (error) {
+    console.log(error);
+    res.json({ success: false, message: error.message });
+  }
+};
+
+// API for a doctor to delete their own profile
+const deleteDoctorProfile = async (req, res) => {
+  try {
+    const { docId } = req.body;
+    const doctor = await doctorModel.findByIdAndDelete(docId);
+
+    if (!doctor) {
+      return res.json({ success: false, message: "Doctor does not exist" });
+    }
+
+    res.json({ success: true, message: "Doctor profile deleted" });
   } catch (error) {
     console.log(error);
     res.json({ success: false, message: error.message });
@@ -178,4 +254,5 @@ export {
   doctorDashboard,
   doctorProfile,
   updateDoctorProfile,
+  deleteDoctorProfile,
 };

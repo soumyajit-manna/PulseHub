@@ -8,11 +8,15 @@ import Navbar from './components/Navbar';
 import PortalNavigation from './components/PortalNavigation';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import Dashboard from './pages/Admin/Dashboard';
+import AdminOverview from './pages/Admin/AdminOverview';
 import AllAppointments from './pages/Admin/AllAppointments';
 import AddDoctor from './pages/Admin/AddDoctor';
 import DoctorsList from './pages/Admin/DoctorsList';
+import PatientsList from './pages/Admin/PatientsList';
+import PatientHistory from './pages/Admin/PatientHistory';
 import { DoctorContext } from './context/DoctorContext';
 import DoctorDashboard from './pages/Doctor/DoctorDashboard';
+import DoctorOverview from './pages/Doctor/DoctorOverview';
 import DoctorAppointments from './pages/Doctor/DoctorAppointments';
 import DoctorProfile from './pages/Doctor/DoctorProfile';
 
@@ -46,15 +50,19 @@ const App = () => {
           {/* Admin Route */}
           <Route
             path='/'
-            element={<Navigate to={aToken ? '/admin-dashboard' : '/doctor-dashboard'} replace />}
+            element={<Navigate to={aToken ? '/admin-welcome' : '/doctor-welcome'} replace />}
           />
-          <Route path='/admin-dashboard' element={<Dashboard />} />
+          <Route path='/admin-welcome' element={<Dashboard />} />
+          <Route path='/admin-dashboard' element={<AdminOverview />} />
           <Route path='/all-appointments' element={<AllAppointments />} />
+          <Route path='/patients' element={aToken ? <PatientsList /> : <Navigate to='/doctor-welcome' replace />} />
+          <Route path='/patient-history' element={aToken ? <PatientHistory /> : <Navigate to='/doctor-welcome' replace />} />
           <Route path='/add-doctor' element={<AddDoctor />} />
           <Route path='/doctor-list' element={<DoctorsList />} />
 
           {/* Doctor Route */}
-          <Route path='/doctor-dashboard' element={<DoctorDashboard />} />
+          <Route path='/doctor-welcome' element={<DoctorDashboard />} />
+          <Route path='/doctor-dashboard' element={<DoctorOverview />} />
           <Route path='/doctor-appointments' element={<DoctorAppointments />} />
           <Route path='/doctor-profile' element={<DoctorProfile />} />
 

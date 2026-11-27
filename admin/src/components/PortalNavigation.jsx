@@ -6,13 +6,17 @@ import { DoctorContext } from '../context/DoctorContext'
 import './PortalNavigation.css'
 
 const adminItems = [
+  { to: '/admin-welcome', label: 'Welcome', icon: assets.home_icon },
   { to: '/admin-dashboard', label: 'Dashboard', icon: assets.home_icon },
   { to: '/all-appointments', label: 'Appointments', icon: assets.appointment_icon },
+  { to: '/patients', label: 'Patients', icon: assets.people_icon },
+  { to: '/patient-history', label: 'Patient History', icon: assets.appointment_icon },
   { to: '/add-doctor', label: 'Add Doctor', icon: assets.add_icon },
   { to: '/doctor-list', label: 'Doctors List', icon: assets.people_icon },
 ]
 
 const doctorItems = [
+  { to: '/doctor-welcome', label: 'Welcome', icon: assets.home_icon },
   { to: '/doctor-dashboard', label: 'Dashboard', icon: assets.home_icon },
   { to: '/doctor-appointments', label: 'Appointments', icon: assets.appointment_icon },
   { to: '/doctor-profile', label: 'Profile', icon: assets.people_icon },

@@ -74,6 +74,73 @@
   font-size: 0.65rem;
 }
 
+.my-appointments-header__actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.my-appointments-refresh {
+  display: inline-flex;
+  min-height: 2.45rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid #d5e7e2;
+  border-radius: 0.65rem;
+  color: #167c74;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(18, 68, 72, 0.04);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.62rem;
+  font-weight: 650;
+  white-space: nowrap;
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.my-appointments-refresh:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: #9dcfc5;
+  background: #f5fbf8;
+}
+
+.my-appointments-refresh:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.my-appointments-refresh svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.my-appointments-refresh svg.is-spinning {
+  animation: my-appointments-refresh-spin 700ms linear infinite;
+}
+
+.my-appointments-refresh:focus-visible {
+  outline: 3px solid rgba(39, 185, 167, 0.35);
+  outline-offset: 3px;
+}
+
+.my-appointments-refresh-note {
+  margin: 0.8rem 0;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid #f0dfc1;
+  border-radius: 0.65rem;
+  color: #825c25;
+  background: #fff8eb;
+  font-size: 0.62rem;
+  line-height: 1.55;
+}
+
 .my-appointments-list {
   margin-top: 0.35rem;
 }
@@ -192,6 +259,67 @@
   flex-direction: column;
   align-items: stretch;
   gap: 0.55rem;
+}
+
+.my-appointment__refund {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid #f0dfc1;
+  border-radius: 0.7rem;
+  color: #825c25;
+  background: linear-gradient(110deg, #fff8eb, #fffdf8);
+}
+
+.my-appointment__refund--processed {
+  border-color: #cfe7dc;
+  color: #19745f;
+  background: linear-gradient(110deg, #eff9f4, #fbfefc);
+}
+
+.my-appointment__refund-icon {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 2rem;
+  place-items: center;
+  border-radius: 0.6rem;
+  color: #a87524;
+  background: #fff0d3;
+}
+
+.my-appointment__refund--processed .my-appointment__refund-icon {
+  color: #1d8b70;
+  background: #dff2e9;
+}
+
+.my-appointment__refund-icon svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.my-appointment__refund > span:last-child {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.my-appointment__refund strong {
+  font-size: 0.64rem;
+  font-weight: 720;
+}
+
+.my-appointment__refund small {
+  color: #788b8d;
+  font-size: 0.58rem;
+  line-height: 1.5;
 }
 
 .my-appointment__pay {
@@ -433,6 +561,17 @@
     padding-top: 1.65rem;
   }
 
+  .my-appointments-header__actions {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+    padding-top: 0.15rem;
+  }
+
+  .my-appointments-header__actions .my-appointments-header__count {
+    padding-top: 0;
+  }
+
   .my-appointments-header__count strong {
     font-size: 1.2rem;
   }
@@ -473,6 +612,10 @@
     align-items: center;
     justify-content: flex-start;
     gap: 0.75rem;
+  }
+
+  .my-appointment__refund {
+    width: 100%;
   }
 
   .my-appointment__pay {

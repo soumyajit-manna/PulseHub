@@ -11,6 +11,11 @@ const appointmentSchema = new mongoose.Schema({
   date: { type: Number, required: true },
   cancelled: { type: Boolean, default: false },
   payment: { type: Boolean, default: false },
+  refundStatus: {
+    type: String,
+    enum: ["none", "pending", "processed"],
+    default: "none",
+  },
   isCompleted: { type: Boolean, default: false },
 });
 

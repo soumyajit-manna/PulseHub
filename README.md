@@ -12,9 +12,9 @@ PulseHub is a full-stack doctor appointment booking platform. Patients can find 
 
 ### Main capabilities
 
-- **Patients:** register and log in, search and filter the doctor directory, book or cancel appointments, view appointment history, update profile details, and pay through Razorpay.
-- **Doctors:** log in to a dedicated dashboard, review and manage appointments, view dashboard information, and update their profile.
-- **Administrators:** manage doctor profiles and availability, review or cancel appointments, and view dashboard information.
+- **Patients:** register and log in, search and filter the doctor directory, book or cancel appointments, view and refresh appointment history, update profile details, and pay through Razorpay. Paid cancellations show the refund status and expected processing time. User-only EmailJS notifications can be sent for account creation, booking, successful payment, cancellation, and processed refunds.
+- **Doctors:** log in to a dedicated dashboard, switch between the Welcome screen and an API-powered overview of earnings, appointments, patients, and recent visits; manage appointments, update their profile, or delete their own profile.
+- **Administrators:** switch between the Welcome screen and an API-powered clinic overview; browse a searchable patient directory and each patient’s appointment history; review refund-pending paid cancellations and mark refunds successful after issuing them through the payment provider; add or delete doctor profiles, manage availability, and review or cancel appointments.
 - **Responsive interfaces:** patient website and care portal layouts adapt to desktop and mobile screens.
 
 ## Technology
@@ -26,6 +26,7 @@ PulseHub is a full-stack doctor appointment booking platform. Patients can find 
 - JWT for role-specific authentication
 - Cloudinary for image uploads
 - Razorpay for appointment payments
+- EmailJS Node.js SDK for transactional user email notifications
 
 ## Repository layout
 
@@ -37,7 +38,8 @@ PulseHub is a full-stack doctor appointment booking platform. Patients can find 
 │   ├── controllers/       # API behavior
 │   ├── middlewares/       # Authentication and upload middleware
 │   ├── models/            # Mongoose models
-│   └── routes/            # API route definitions
+│   ├── routes/            # API route definitions
+│   └── services/          # Email notification delivery
 └── frontend/              # Patient website (React + Vite)
     └── src/
         ├── components/    # Shared UI, including navigation and footer
@@ -51,6 +53,7 @@ PulseHub is a full-stack doctor appointment booking platform. Patients can find 
 - A MongoDB instance (local or MongoDB Atlas)
 - Cloudinary credentials for image uploads
 - Razorpay test or live credentials to enable payments
+- An EmailJS account and connected email service to send user notifications
 
 ## Configuration
 
@@ -72,9 +75,26 @@ CLOUDINARY_SECRET_KEY=your-cloudinary-secret
 RAZORPAY_KEY_ID=rzp_test_your_key_id
 RAZORPAY_KEY_SECRET=your-razorpay-test-secret
 CURRENCY=INR
+
+EMAILJS_SERVICE_ID=your_emailjs_service_id
+EMAILJS_PUBLIC_KEY=your_emailjs_public_key
+EMAILJS_PRIVATE_KEY=your_emailjs_private_key
+EMAILJS_TEMPLATE_USER_WELCOME=your_welcome_template_id
+EMAILJS_TEMPLATE_APPOINTMENT_UPDATE=your_appointment_update_template_id
+FRONTEND_URL=http://localhost:5173
+SUPPORT_EMAIL=support@example.com
 ```
 
 The backend appends `/prescripto` to `MONGODB_URI`, so provide the MongoDB connection base without a database name, trailing slash, or URI query parameters. The admin portal uses the configured `ADMIN_EMAIL` and `ADMIN_PASSWORD` for administrator login. Use credentials from the same Razorpay mode (test or live) in the backend and frontend.
+
+EmailJS variables are server-side only and must be configured on the backend deployment. In EmailJS, connect an email service and enable API requests from non-browser applications under **Account > Security**. Create two templates: a welcome template and a reusable appointment-update template. Set each template's **To Email** to `{{to_email}}`; the sender should use your connected service and the brand name `PulseHub`. Email delivery is scheduled without delaying user actions. Missing EmailJS configuration or a delivery failure is logged by the backend and does not undo account creation, booking, payment, cancellation, or refund status updates.
+
+Both templates receive `to_email`, `to_name`, `app_name`, `frontend_url`, and `support_email`. The welcome template also receives `login_url`. The appointment-update template receives `email_subject`, `notification_type`, `notification_title`, `notification_message`, `appointment_id`, `doctor_name`, `doctor_speciality`, `doctor_address`, `appointment_date`, `appointment_time`, `consultation_fee`, `currency`, `appointment_status`, `payment_status`, `payment_reference`, `refund_status`, `refund_amount`, and `refund_timeline`.
+
+| Template | Backend environment variable | Used for |
+| --- | --- | --- |
+| Welcome / Account created | `EMAILJS_TEMPLATE_USER_WELCOME` | New user account |
+| Appointment update | `EMAILJS_TEMPLATE_APPOINTMENT_UPDATE` | Booking, successful payment, user cancellation, and processed refund |
 
 ### Patient website: `frontend/.env`
 
@@ -160,15 +180,17 @@ All API routes use the `/api` prefix. The backend health check is `GET /`.
 
 - `GET /list`, `POST /login`
 - `GET /appointments`, `POST /complete-appointment`, `POST /cancel-appointment`
-- `GET /dashboard`, `GET /profile`, `POST /update-profile`
+- `GET /dashboard`, `GET /profile`, `POST /update-profile`, `DELETE /profile`
 
 ### Administrator routes: `/api/admin`
 
-- `POST /login`, `POST /add-doctor`, `POST /all-doctors`
+- `POST /login`, `POST /add-doctor`, `POST /all-doctors`, `POST /delete-doctor`
 - `POST /change-availability`
 - `GET /appointments`, `POST /cancel-appointment`, `GET /dashboard`
 
 Most routes other than login and the public doctor list require the corresponding role's login token. See `backend/routes/` and `backend/middlewares/` for the authorization behavior.
+
+Deleting a doctor removes the profile from the doctor collection and public directory. Existing appointment history is retained.
 
 ## Production builds
 

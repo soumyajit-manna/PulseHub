@@ -1,6 +1,8 @@
 import { useContext, useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { AppContext } from '../../context/AppContext'
 import { DoctorContext } from '../../context/DoctorContext'
+import { experienceOptions } from '../../utils/doctorOptions'
 import './DoctorPages.css'
 
 const getInitials = (name = '') => name
@@ -20,8 +22,11 @@ const DoctorProfile = () => {
     profileError,
     updateDoctorProfile,
     profileUpdating,
+    deleteDoctorProfile,
+    profileDeleting,
   } = useContext(DoctorContext)
   const { currency } = useContext(AppContext)
+  const navigate = useNavigate()
   const [isEditing, setIsEditing] = useState(false)
   const [draft, setDraft] = useState(null)
   const [formError, setFormError] = useState('')
@@ -33,11 +38,14 @@ const DoctorProfile = () => {
   const beginEditing = () => {
     setDraft({
       fees: profileData.fees ?? '',
+      degree: profileData.degree || '',
+      experience: profileData.experience || '',
       address: {
         line1: profileData.address?.line1 || '',
         line2: profileData.address?.line2 || '',
       },
       available: Boolean(profileData.available),
+      about: profileData.about || '',
     })
     setFormError('')
     setIsEditing(true)
@@ -57,16 +65,42 @@ const DoctorProfile = () => {
       return
     }
 
+    const degree = draft.degree.trim()
+    const experience = draft.experience.trim()
+    const about = draft.about.trim()
+    const address = {
+      line1: draft.address.line1.trim(),
+      line2: draft.address.line2.trim(),
+    }
+
+    if (!degree || !experience || !address.line1 || !about) {
+      setFormError('Please complete all required profile details.')
+      return
+    }
+
     setFormError('')
     const updated = await updateDoctorProfile({
       fees,
-      address: draft.address,
+      degree,
+      experience,
+      address,
       available: draft.available,
+      about,
     })
     if (updated) {
       setIsEditing(false)
       setDraft(null)
     }
+  }
+
+  const handleDeleteProfile = async () => {
+    const confirmed = window.confirm(
+      'Delete your profile? It will be removed from the patient directory and database. Appointment history will be kept. This cannot be undone.'
+    )
+    if (!confirmed) return
+
+    const deleted = await deleteDoctorProfile()
+    if (deleted) navigate('/', { replace: true })
   }
 
   if (!profileData && profileLoading) {
@@ -117,6 +151,14 @@ const DoctorProfile = () => {
           >
             <svg viewBox="0 0 20 20"><path d="M16.5 8a6.5 6.5 0 0 0-11.2-2L3.5 8m0-4v4h4m-4 4a6.5 6.5 0 0 0 11.2 2l1.8-2m0 4v-4h-4" /></svg>
             {profileLoading ? 'Refreshing…' : 'Refresh profile'}
+          </button>
+          <button
+            className="doctor-page__button doctor-page__button--danger-light"
+            type="button"
+            onClick={handleDeleteProfile}
+            disabled={profileDeleting || profileLoading || isEditing}
+          >
+            {profileDeleting ? 'Deleting…' : 'Delete my profile'}
           </button>
         </div>
       </header>
@@ -175,6 +217,30 @@ const DoctorProfile = () => {
                   onChange={(event) => setDraft((current) => ({ ...current, fees: event.target.value }))}
                 />
               </label>
+              <div className="doctor-profile-edit-form__credentials">
+                <label>
+                  Degree
+                  <input
+                    type="text"
+                    required
+                    value={draft.degree}
+                    onChange={(event) => setDraft((current) => ({ ...current, degree: event.target.value }))}
+                  />
+                </label>
+                <label>
+                  Experience
+                  <select
+                    required
+                    value={draft.experience}
+                    onChange={(event) => setDraft((current) => ({ ...current, experience: event.target.value }))}
+                  >
+                    {!experienceOptions.includes(draft.experience) && (
+                      <option value={draft.experience}>{draft.experience} (current)</option>
+                    )}
+                    {experienceOptions.map((option) => <option key={option} value={option}>{option}</option>)}
+                  </select>
+                </label>
+              </div>
               <div className="doctor-profile-edit-form__address">
                 <label>
                   Address line 1
@@ -200,6 +266,15 @@ const DoctorProfile = () => {
                   />
                 </label>
               </div>
+              <label>
+                About your care
+                <textarea
+                  required
+                  rows="4"
+                  value={draft.about}
+                  onChange={(event) => setDraft((current) => ({ ...current, about: event.target.value }))}
+                />
+              </label>
               <label className="doctor-profile-edit-form__availability">
                 <input
                   type="checkbox"

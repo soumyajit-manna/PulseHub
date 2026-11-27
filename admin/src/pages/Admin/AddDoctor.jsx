@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import axios from 'axios'
 import { assets } from '../../assets/assets'
 import { AdminContext } from '../../context/AdminContext'
+import { experienceOptions } from '../../utils/doctorOptions'
 import { friendlyPanelApiError, friendlyPanelRequestError, panelNotifications } from '../../utils/notifications'
 import './AdminPages.css'
 
@@ -22,7 +23,7 @@ const AddDoctor = () => {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
-  const [experience, setExperience] = useState('1 Year')
+  const [experience, setExperience] = useState(experienceOptions[0])
   const [fees, setFees] = useState('')
   const [about, setAbout] = useState('')
   const [speciality, setSpeciality] = useState(specialties[0])
@@ -73,7 +74,7 @@ const AddDoctor = () => {
     setAddress1('')
     setAddress2('')
     setDegree('')
-    setExperience('1 Year')
+    setExperience(experienceOptions[0])
     setSpeciality(specialties[0])
   }
 
@@ -247,11 +248,7 @@ const AddDoctor = () => {
               <label className="admin-add-doctor__field">
                 <span>Experience <b>*</b></span>
                 <select value={experience} onChange={(event) => setExperience(event.target.value)}>
-                  {[...Array(10)].map((_, index) => {
-                    const years = index + 1
-                    return <option key={years} value={`${years} ${years === 1 ? 'Year' : 'Years'}`}>{years} {years === 1 ? 'Year' : 'Years'}</option>
-                  })}
-                  <option value="10 Years +">10 Years +</option>
+                  {experienceOptions.map((option) => <option key={option} value={option}>{option}</option>)}
                 </select>
               </label>
               <label className="admin-add-doctor__field">

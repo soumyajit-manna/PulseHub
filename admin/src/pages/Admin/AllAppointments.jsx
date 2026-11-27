@@ -2,6 +2,7 @@ import { useContext, useEffect, useMemo, useState } from 'react'
 import { AdminContext } from '../../context/AdminContext'
 import { AppContext } from '../../context/AppContext'
 import './AdminPages.css'
+import './RefundManagement.css'
 
 const filters = [
   { key: 'all', label: 'All appointments' },
@@ -23,6 +24,10 @@ const getStatus = (appointment) => {
   return { key: 'upcoming', label: 'Upcoming' }
 }
 
+const hasPendingRefund = (appointment) => (
+  appointment.cancelled && appointment.payment && appointment.refundStatus !== 'processed'
+)
+
 const getDateValue = (slotDate) => {
   const [day, month, year] = String(slotDate || '').split('_').map(Number)
   if (!day || !month || !year) return 0
@@ -38,12 +43,14 @@ const AllAppointments = () => {
     appointmentsError,
     getAllAppointments,
     cancelAppointment,
+    markRefundProcessed,
   } = useContext(AdminContext)
   const { slotDateFormat, currency } = useContext(AppContext)
   const [activeFilter, setActiveFilter] = useState('all')
   const [search, setSearch] = useState('')
   const [sortBy, setSortBy] = useState('date-asc')
   const [cancellingId, setCancellingId] = useState(null)
+  const [processingRefundId, setProcessingRefundId] = useState(null)
 
   useEffect(() => {
     if (aToken) getAllAppointments()
@@ -54,12 +61,14 @@ const AllAppointments = () => {
     upcoming: appointments.filter((item) => getStatus(item).key === 'upcoming').length,
     completed: appointments.filter((item) => getStatus(item).key === 'completed').length,
     cancelled: appointments.filter((item) => getStatus(item).key === 'cancelled').length,
+    refundPending: appointments.filter(hasPendingRefund).length,
   }), [appointments])
 
   const filteredAppointments = useMemo(() => {
     const query = search.trim().toLowerCase()
     return appointments.filter((item) => {
-      if (activeFilter !== 'all' && getStatus(item).key !== activeFilter) return false
+      if (activeFilter === 'refund-pending' && !hasPendingRefund(item)) return false
+      if (activeFilter !== 'all' && activeFilter !== 'refund-pending' && getStatus(item).key !== activeFilter) return false
       if (!query) return true
       const searchableValues = [
         item.userData?.name,
@@ -68,6 +77,7 @@ const AllAppointments = () => {
         item.docData?.speciality,
         item.slotDate,
         item.slotTime,
+        hasPendingRefund(item) ? 'refund pending' : item.refundStatus,
       ]
       return searchableValues.some((value) => String(value || '').toLowerCase().includes(query))
     })
@@ -88,6 +98,20 @@ const AllAppointments = () => {
       await cancelAppointment(appointmentId)
     } finally {
       setCancellingId(null)
+    }
+  }
+
+  const handleMarkRefundProcessed = async (appointmentId) => {
+    const confirmed = window.confirm(
+      'Only continue after issuing the refund through your payment provider. Mark this refund as successful?'
+    )
+    if (!confirmed) return
+
+    setProcessingRefundId(appointmentId)
+    try {
+      await markRefundProcessed(appointmentId)
+    } finally {
+      setProcessingRefundId(null)
     }
   }
 
@@ -143,6 +167,29 @@ const AllAppointments = () => {
         </p>
       )}
 
+      {counts.refundPending > 0 && (
+        <aside className="admin-refund-callout" aria-label="Refunds requiring attention">
+          <span className="admin-refund-callout__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2m4-8 2-2" /></svg>
+          </span>
+          <span className="admin-refund-callout__copy">
+            <strong>{counts.refundPending} paid {counts.refundPending === 1 ? 'cancellation needs' : 'cancellations need'} a refund</strong>
+            <small>Confirm here only after you have issued the refund through your payment provider.</small>
+          </span>
+          <button
+            type="button"
+            className="admin-refund-callout__button"
+            aria-pressed={activeFilter === 'refund-pending'}
+            onClick={() => {
+              setActiveFilter('refund-pending')
+              setSearch('')
+            }}
+          >
+            {activeFilter === 'refund-pending' ? 'Showing pending refunds' : 'Review pending refunds'}
+          </button>
+        </aside>
+      )}
+
       <section className="admin-appointments__stats" aria-label="Appointment status overview">
         {filters.map((filter) => (
           <button
@@ -166,10 +213,16 @@ const AllAppointments = () => {
         <div className="admin-appointments__list-heading">
           <div>
             <p className="admin-appointments__list-eyebrow">YOUR SCHEDULE</p>
-            <h2>{activeFilter === 'all' ? 'All appointments' : `${filters.find((filter) => filter.key === activeFilter)?.label} appointments`}</h2>
+            <h2>
+              {activeFilter === 'refund-pending'
+                ? 'Refunds awaiting confirmation'
+                : activeFilter === 'all'
+                  ? 'All appointments'
+                  : `${filters.find((filter) => filter.key === activeFilter)?.label} appointments`}
+            </h2>
           </div>
           <span className="admin-appointments__result-count">
-            Showing <strong>{sortedAppointments.length}</strong> of {counts.all}
+            Showing <strong>{sortedAppointments.length}</strong> of {activeFilter === 'refund-pending' ? counts.refundPending : counts.all}
           </span>
         </div>
 
@@ -233,9 +286,17 @@ const AllAppointments = () => {
                 <path d="M10 4v6m12-6v6M5 13h22m-16 5h4" />
               </svg>
             </span>
-            <strong>{search || activeFilter !== 'all' ? 'No matching appointments' : 'No appointments yet'}</strong>
+            <strong>
+              {activeFilter === 'refund-pending'
+                ? 'No refunds need attention'
+                : search || activeFilter !== 'all'
+                  ? 'No matching appointments'
+                  : 'No appointments yet'}
+            </strong>
             <span>
-              {search || activeFilter !== 'all'
+              {activeFilter === 'refund-pending'
+                ? 'Paid cancellations that need a refund confirmation will appear here.'
+                : search || activeFilter !== 'all'
                 ? 'Try another search or choose a different status.'
                 : 'Appointments will appear here when patients book a visit.'}
             </span>
@@ -254,7 +315,7 @@ const AllAppointments = () => {
           </div>
         ) : (
           <div className="admin-appointments__table-wrap">
-            <table className="admin-appointments__table">
+            <table className="admin-appointments__table admin-appointments__table--refunds">
               <thead>
                 <tr>
                   <th scope="col">Patient</th>
@@ -262,6 +323,7 @@ const AllAppointments = () => {
                   <th scope="col">Appointment date</th>
                   <th scope="col">Fee</th>
                   <th scope="col">Status</th>
+                  <th scope="col">Refund</th>
                   <th scope="col"><span className="admin-visually-hidden">Actions</span></th>
                 </tr>
               </thead>
@@ -269,6 +331,8 @@ const AllAppointments = () => {
                 {sortedAppointments.map((item) => {
                   const status = getStatus(item)
                   const paymentStatus = item.payment ? 'Paid' : 'Payment due'
+                  const refundPending = hasPendingRefund(item)
+                  const refundProcessed = item.cancelled && item.payment && item.refundStatus === 'processed'
 
                   return (
                     <tr key={item._id}>
@@ -307,8 +371,32 @@ const AllAppointments = () => {
                       <td data-label="Status">
                         <span className={`admin-status admin-status--${status.key}`}>{status.label}</span>
                       </td>
+                      <td data-label="Refund">
+                        {refundPending ? (
+                          <span className="admin-refund-status admin-refund-status--pending">
+                            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.5" /><path d="M10 6v4l2.5 1.5" /></svg>
+                            Refund pending
+                          </span>
+                        ) : refundProcessed ? (
+                          <span className="admin-refund-status admin-refund-status--processed">
+                            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.5" /><path d="m6.5 10 2.2 2.2 4.8-4.8" /></svg>
+                            Refund successful
+                          </span>
+                        ) : (
+                          <span className="admin-refund-status admin-refund-status--none">Not required</span>
+                        )}
+                      </td>
                       <td className="admin-appointments__action-cell" data-label="Actions">
-                        {!item.cancelled && !item.isCompleted && (
+                        {refundPending ? (
+                          <button
+                            type="button"
+                            className="admin-refund-action"
+                            onClick={() => handleMarkRefundProcessed(item._id)}
+                            disabled={processingRefundId === item._id}
+                          >
+                            {processingRefundId === item._id ? 'Updating…' : 'Mark refund successful'}
+                          </button>
+                        ) : !item.cancelled && !item.isCompleted ? (
                           <button
                             type="button"
                             className="admin-appointments__cancel"
@@ -317,7 +405,7 @@ const AllAppointments = () => {
                           >
                             {cancellingId === item._id ? 'Cancelling…' : 'Cancel visit'}
                           </button>
-                        )}
+                        ) : null}
                       </td>
                     </tr>
                   )

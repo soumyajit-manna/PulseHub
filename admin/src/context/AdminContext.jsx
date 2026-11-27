@@ -15,6 +15,10 @@ const AdminContextProvider = (props) => {
     const [doctorsLoading, setDoctorsLoading] = useState(false)
     const [doctorsError, setDoctorsError] = useState(false)
 
+    const [patients, setPatients] = useState([])
+    const [patientsLoading, setPatientsLoading] = useState(false)
+    const [patientsError, setPatientsError] = useState(false)
+
     const [appointments, setAppointments] = useState([])
     const [dashData, setDashData] = useState(false)
     const [appointmentsLoading, setAppointmentsLoading] = useState(false)
@@ -64,6 +68,29 @@ const AdminContextProvider = (props) => {
         }
     }, [backendUrl, aToken, getAllDoctors])
 
+    const deleteDoctor = useCallback(async (docId) => {
+        try {
+            const { data } = await axios.post(
+                backendUrl + '/api/admin/delete-doctor',
+                { docId },
+                { headers: { aToken } }
+            )
+
+            if (data.success) {
+                setDoctors((currentDoctors) => currentDoctors.filter((doctor) => doctor._id !== docId))
+                panelNotifications.success('Doctor profile deleted. Appointment history was kept.')
+                return true
+            }
+
+            panelNotifications.error(friendlyPanelApiError(data.message, "We couldn't delete this doctor profile. Please try again."))
+            return false
+        } catch (error) {
+            console.error(error)
+            panelNotifications.error(friendlyPanelRequestError(error, "We couldn't delete this doctor profile. Please try again."))
+            return false
+        }
+    }, [backendUrl, aToken])
+
     const getAllAppointments = useCallback(async () => {
         setAppointmentsLoading(true)
         setAppointmentsError(false)
@@ -86,6 +113,27 @@ const AdminContextProvider = (props) => {
         }
     }, [backendUrl, aToken])
 
+    const getAllPatients = useCallback(async () => {
+        setPatientsLoading(true)
+        setPatientsError(false)
+        try {
+            const { data } = await axios.get(backendUrl + '/api/admin/patients', { headers: { aToken } })
+            if (data.success && Array.isArray(data.patients)) {
+                setPatients(data.patients)
+                return true
+            }
+
+            setPatientsError(true)
+            return false
+        } catch (error) {
+            console.error(error)
+            setPatientsError(true)
+            return false
+        } finally {
+            setPatientsLoading(false)
+        }
+    }, [backendUrl, aToken])
+
     const cancelAppointment = useCallback(async (appointmentId) => {
         try {
             const { data } = await axios.post(backendUrl + '/api/admin/cancel-appointment', { appointmentId }, { headers: { aToken } })
@@ -103,6 +151,33 @@ const AdminContextProvider = (props) => {
             return false
         }
     }, [backendUrl, aToken, getAllAppointments])
+
+    const markRefundProcessed = useCallback(async (appointmentId) => {
+        try {
+            const { data } = await axios.post(
+                backendUrl + '/api/admin/mark-refund-processed',
+                { appointmentId },
+                { headers: { aToken } }
+            )
+
+            if (data.success) {
+                setAppointments((currentAppointments) => currentAppointments.map((appointment) => (
+                    appointment._id === appointmentId
+                        ? { ...appointment, refundStatus: 'processed' }
+                        : appointment
+                )))
+                panelNotifications.success('Refund marked as successful. The patient will see the update.')
+                return true
+            }
+
+            panelNotifications.error(friendlyPanelApiError(data.message, "We couldn't update the refund status. Please try again."))
+            return false
+        } catch (error) {
+            console.error(error)
+            panelNotifications.error(friendlyPanelRequestError(error, "We couldn't update the refund status. Please try again."))
+            return false
+        }
+    }, [backendUrl, aToken])
 
     const getDashData = useCallback(async () => {
         setDashboardLoading(true)
@@ -128,11 +203,12 @@ const AdminContextProvider = (props) => {
     const value = {
         aToken, setAToken,
         backendUrl, doctors,
-        getAllDoctors, changeAvailability, doctorsLoading, doctorsError,
+        getAllDoctors, changeAvailability, deleteDoctor, doctorsLoading, doctorsError,
         appointments, setAppointments,
         getAllAppointments,
         appointmentsLoading, appointmentsError,
-        cancelAppointment,
+        patients, getAllPatients, patientsLoading, patientsError,
+        cancelAppointment, markRefundProcessed,
         dashData, getDashData, dashboardLoading, dashboardError,
 
     }

@@ -23,6 +23,7 @@ const DoctorContextProvider = (props) => {
     const [profileLoading, setProfileLoading] = useState(false)
     const [profileError, setProfileError] = useState(false)
     const [profileUpdating, setProfileUpdating] = useState(false)
+    const [profileDeleting, setProfileDeleting] = useState(false)
 
 
     const getAppointments = useCallback(async () => {
@@ -135,7 +136,7 @@ const DoctorContextProvider = (props) => {
             )
 
             if (data.success) {
-                setProfileData((currentProfile) => ({ ...currentProfile, ...profileUpdate }))
+                setProfileData(data.profileData)
                 panelNotifications.success('Your profile changes are saved.')
                 return true
             }
@@ -151,6 +152,33 @@ const DoctorContextProvider = (props) => {
         }
     }, [backendUrl, dToken])
 
+    const deleteDoctorProfile = useCallback(async () => {
+        setProfileDeleting(true)
+        try {
+            const { data } = await axios.delete(
+                backendUrl + '/api/doctor/profile',
+                { headers: { dToken } }
+            )
+
+            if (data.success) {
+                panelNotifications.success('Your profile was deleted. Appointment history was kept.')
+                localStorage.removeItem('dToken')
+                setDToken('')
+                setProfileData(false)
+                return true
+            }
+
+            panelNotifications.error(friendlyPanelApiError(data.message, "We couldn't delete your profile. Please try again."))
+            return false
+        } catch (error) {
+            console.error(error)
+            panelNotifications.error(friendlyPanelRequestError(error, "We couldn't delete your profile. Please try again."))
+            return false
+        } finally {
+            setProfileDeleting(false)
+        }
+    }, [backendUrl, dToken])
+
     const value = {
         dToken, setDToken,
         backendUrl,
@@ -159,7 +187,8 @@ const DoctorContextProvider = (props) => {
         completeAppointment, cancelAppointment,
         dashData, setDashData, getDashData, dashboardLoading, dashboardError,
         profileData, setProfileData, getProfileData, profileLoading, profileError,
-        updateDoctorProfile, profileUpdating
+        updateDoctorProfile, profileUpdating,
+        deleteDoctorProfile, profileDeleting
     }
 
     return (

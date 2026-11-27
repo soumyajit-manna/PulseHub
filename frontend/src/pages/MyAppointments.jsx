@@ -9,7 +9,9 @@ const MyAppointments = () => {
   const { backendUrl, token, getDoctorsData } = useContext(AppContext)
   const [appointments, setAppointments] = useState([])
   const [isLoading, setIsLoading] = useState(Boolean(token))
+  const [isRefreshing, setIsRefreshing] = useState(false)
   const [hasLoadError, setHasLoadError] = useState(false)
+  const [hasRefreshError, setHasRefreshError] = useState(false)
   const months = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
   const slotDateFormat = (slotDate) => {
     const dateArray = slotDate.split('_')
@@ -18,31 +20,53 @@ const MyAppointments = () => {
 
   const navigate = useNavigate()
 
-  const getUserAppointments = useCallback(async () => {
-    setIsLoading(true)
-    setHasLoadError(false)
+  const getUserAppointments = useCallback(async ({ quiet = false } = {}) => {
+    if (quiet) {
+      setHasRefreshError(false)
+    } else {
+      setIsLoading(true)
+      setHasLoadError(false)
+    }
+
     try {
       const { data } = await axios.get(backendUrl + '/api/user/appointments', { headers: { token } })
 
       if (data.success) {
         setAppointments([...data.appointments].reverse())
+        setHasLoadError(false)
+        setHasRefreshError(false)
+      } else if (quiet) {
+        setHasRefreshError(true)
       } else {
         setHasLoadError(true)
       }
     } catch (error) {
-      setHasLoadError(true)
+      if (quiet) {
+        setHasRefreshError(true)
+      } else {
+        setHasLoadError(true)
+      }
       console.error(error)
     } finally {
-      setIsLoading(false)
+      if (!quiet) setIsLoading(false)
     }
   }, [backendUrl, token])
+
+  const refreshAppointments = async () => {
+    setIsRefreshing(true)
+    try {
+      await getUserAppointments({ quiet: true })
+    } finally {
+      setIsRefreshing(false)
+    }
+  }
 
   const cancelAppointment = async (appointmentId) => {
     try {
       const { data } = await axios.post(backendUrl + '/api/user/cancel-appointment', { appointmentId }, { headers: { token } })
       if (data.success) {
         notifications.success('Your appointment has been cancelled.')
-        getUserAppointments()
+        await getUserAppointments({ quiet: true })
         getDoctorsData()
       } else {
         notifications.error(friendlyApiError(data.message, "We couldn't cancel your appointment. Please try again."))
@@ -68,7 +92,7 @@ const MyAppointments = () => {
 
           if (data.success) {
             notifications.success('Your payment was successful.')
-            getUserAppointments()
+            getUserAppointments({ quiet: true })
             navigate('/my-appointments')
           } else {
             notifications.error(friendlyApiError(data.message, "We couldn't confirm your payment. Please contact support if money was deducted."))
@@ -104,6 +128,8 @@ const MyAppointments = () => {
     } else {
       setAppointments([])
       setHasLoadError(false)
+      setHasRefreshError(false)
+      setIsRefreshing(false)
       setIsLoading(false)
     }
   }, [getUserAppointments, token])
@@ -118,15 +144,43 @@ const MyAppointments = () => {
             Keep track of your upcoming visits and appointment history.
           </p>
         </div>
-        {!isLoading && !hasLoadError && appointments.length > 0 && (
-          <p className="my-appointments-header__count">
-            <strong>{String(appointments.length).padStart(2, '0')}</strong>
-            <span>{appointments.length === 1 ? 'appointment' : 'appointments'}</span>
-          </p>
-        )}
+        <div className="my-appointments-header__actions">
+          {!isLoading && !hasLoadError && appointments.length > 0 && (
+            <p className="my-appointments-header__count">
+              <strong>{String(appointments.length).padStart(2, '0')}</strong>
+              <span>{appointments.length === 1 ? 'appointment' : 'appointments'}</span>
+            </p>
+          )}
+          {token && (
+            <button
+              className="my-appointments-refresh"
+              type="button"
+              onClick={refreshAppointments}
+              disabled={isLoading || isRefreshing}
+            >
+              <svg className={isRefreshing ? 'is-spinning' : ''} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M16 8a6 6 0 0 0-10.4-2L4 7.5M4 4v3.5h3.5M4 12a6 6 0 0 0 10.4 2l1.6-1.5M16 16v-3.5h-3.5" />
+              </svg>
+              {isRefreshing ? 'Refreshing…' : 'Refresh status'}
+            </button>
+          )}
+        </div>
       </header>
 
-      <section className="my-appointments-list" aria-label="Appointment history" aria-live="polite">
+      {hasRefreshError && (
+        <p className="my-appointments-refresh-note" role="alert">
+          {appointments.length > 0
+            ? 'Could not refresh your appointments. Showing the last loaded information.'
+            : 'Could not refresh your appointments. Please try again.'}
+        </p>
+      )}
+
+      <section
+        className="my-appointments-list"
+        aria-label="Appointment history"
+        aria-live="polite"
+        aria-busy={isLoading || isRefreshing}
+      >
         {isLoading ? (
           <div className="my-appointments-loading" role="status">
             <span className="my-appointments-loading__label">Loading your appointments</span>
@@ -236,6 +290,35 @@ const MyAppointments = () => {
                     </button>
                   )}
                 </div>
+
+                {item.cancelled && item.payment && (
+                  <div
+                    className={`my-appointment__refund${item.refundStatus === 'processed' ? ' my-appointment__refund--processed' : ''}`}
+                    role="status"
+                  >
+                    <span className="my-appointment__refund-icon" aria-hidden="true">
+                      {item.refundStatus === 'processed' ? (
+                        <svg viewBox="0 0 20 20" fill="none">
+                          <circle cx="10" cy="10" r="7.5" />
+                          <path d="m6.5 10 2.2 2.2 4.8-4.8" />
+                        </svg>
+                      ) : (
+                        <svg viewBox="0 0 20 20" fill="none">
+                          <circle cx="10" cy="10" r="7.5" />
+                          <path d="M10 6v4l2.5 1.5" />
+                        </svg>
+                      )}
+                    </span>
+                    <span>
+                      <strong>{item.refundStatus === 'processed' ? 'Refund successful' : 'Refund in progress'}</strong>
+                      <small>
+                        {item.refundStatus === 'processed'
+                          ? 'Your payment has been returned to your original payment account.'
+                          : 'Once processed, please allow 4–5 business days for the refund to reach your account.'}
+                      </small>
+                    </span>
+                  </div>
+                )}
               </article>
             )
           })

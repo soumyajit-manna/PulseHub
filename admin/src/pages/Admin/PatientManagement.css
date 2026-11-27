@@ -1,0 +1,331 @@
+.admin-patient-management {
+  display: block;
+}
+
+.admin-patients__metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  max-width: 1440px;
+  margin: 0 auto 22px;
+}
+
+.admin-patients__metric {
+  display: flex;
+  min-width: 0;
+  min-height: 112px;
+  align-items: center;
+  gap: 15px;
+  padding: 18px;
+  border: 1px solid #e8eef0;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 7px 22px rgb(34 65 78 / 3%);
+}
+
+.admin-patients__metric-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border-radius: 13px;
+  color: #188a79;
+  background: #e9f7f3;
+}
+
+.admin-patients__metric-icon--visits {
+  color: #5874b9;
+  background: #edf1fc;
+}
+
+.admin-patients__metric-icon--history {
+  color: #b07d36;
+  background: #fff5e5;
+}
+
+.admin-patients__metric-icon svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.admin-patients__metric > span:last-child {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.admin-patients__metric small {
+  color: #87979e;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.admin-patients__metric strong {
+  color: #173342;
+  font-size: 25px;
+  font-weight: 750;
+  letter-spacing: -.7px;
+  line-height: 1.1;
+}
+
+.admin-patients__metric em {
+  overflow: hidden;
+  color: #89979d;
+  font-size: 10px;
+  font-style: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-patients__privacy-note {
+  align-self: center;
+  color: #84949b;
+  font-size: 10px;
+}
+
+.admin-patients__table {
+  min-width: 850px;
+}
+
+.admin-patient-cell,
+.admin-patient-contact {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 11px;
+}
+
+.admin-patient-cell > span:last-child,
+.admin-patient-contact {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.admin-patient-cell strong,
+.admin-patient-contact strong {
+  max-width: 260px;
+  overflow: hidden;
+  color: #304954;
+  font-size: 11px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-patient-cell small,
+.admin-patient-contact small {
+  max-width: 270px;
+  overflow: hidden;
+  color: #8b9ba2;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-patient-avatar {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  place-items: center;
+  border: 1px solid #dceee9;
+  border-radius: 12px;
+  color: #187b6c;
+  background: linear-gradient(145deg, #eaf8f3, #f8fcfa);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.admin-patient-visit-count {
+  display: inline-grid;
+  min-width: 29px;
+  height: 29px;
+  place-items: center;
+  border-radius: 9px;
+  color: #197c70;
+  background: #edf8f4;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.admin-patient-history-cell {
+  white-space: nowrap;
+}
+
+.admin-patient-history-link {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  border: 1px solid #d9ebe5;
+  border-radius: 9px;
+  color: #167d70;
+  background: #f7fcfa;
+  font-size: 10px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.admin-patient-history-link:hover {
+  transform: translateY(-1px);
+  border-color: #9dcfc5;
+  background: #ecf8f4;
+}
+
+.admin-patient-history-link svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.admin-history__table {
+  min-width: 850px;
+}
+
+.admin-patient-history__toolbar {
+  justify-content: space-between;
+}
+
+.admin-patient-filter {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  height: 40px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 31px 0 12px;
+  border: 1px solid #e4ebed;
+  border-radius: 9px;
+  color: #87979e;
+  background: #fff;
+  font-size: 10px;
+}
+
+.admin-patient-filter select {
+  max-width: 210px;
+  border: 0;
+  outline: 0;
+  appearance: none;
+  color: #36515d;
+  background: transparent;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-patient-filter > svg {
+  position: absolute;
+  right: 10px;
+  width: 15px;
+  height: 15px;
+  pointer-events: none;
+  stroke: #82939a;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.admin-patient-filter:focus-within {
+  border-color: #80c4b5;
+  box-shadow: 0 0 0 3px rgb(37 168 138 / 9%);
+}
+
+.admin-patient-filter select:focus-visible {
+  outline: 0;
+}
+
+.admin-history__back-link {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px solid rgb(223 247 242 / 24%);
+  border-radius: 9px;
+  color: #e7f6f2;
+  background: rgb(255 255 255 / 7%);
+  font-size: 10px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.admin-history__back-link:hover {
+  border-color: rgb(223 247 242 / 44%);
+  background: rgb(255 255 255 / 14%);
+}
+
+.admin-patient-history__hero .admin-appointments__hero-actions {
+  flex-direction: row;
+  align-items: center;
+}
+
+.admin-patient-management .admin-appointments__refresh:focus-visible,
+.admin-patient-filter select:focus-visible,
+.admin-patient-history-link:focus-visible,
+.admin-history__back-link:focus-visible {
+  outline: 3px solid rgb(45 163 139 / 38%);
+  outline-offset: 3px;
+}
+
+@media (max-width: 1050px) {
+  .admin-patients__metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .admin-patients__metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-patient-history__toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .admin-patient-filter {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .admin-patient-filter select {
+    max-width: 70%;
+    flex: 1;
+  }
+
+  .admin-patient-history__hero .admin-appointments__hero-actions {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+}
+
+@media (max-width: 560px) {
+  .admin-patients__metric {
+    min-height: 96px;
+    padding: 14px;
+  }
+
+  .admin-patients__privacy-note {
+    display: none;
+  }
+
+  .admin-patient-history__hero .admin-appointments__hero-actions {
+    align-items: flex-start;
+  }
+}

@@ -29,6 +29,7 @@ const DoctorsList = () => {
     aToken,
     getAllDoctors,
     changeAvailability,
+    deleteDoctor,
     doctorsLoading,
     doctorsError,
   } = useContext(AdminContext)
@@ -38,6 +39,7 @@ const DoctorsList = () => {
   const [speciality, setSpeciality] = useState('all')
   const [sortBy, setSortBy] = useState('name')
   const [changingId, setChangingId] = useState(null)
+  const [deletingId, setDeletingId] = useState(null)
 
   useEffect(() => {
     if (aToken) getAllDoctors()
@@ -85,6 +87,20 @@ const DoctorsList = () => {
       await changeAvailability(doctorId)
     } finally {
       setChangingId(null)
+    }
+  }
+
+  const handleDeleteDoctor = async (doctor) => {
+    const confirmed = window.confirm(
+      `Delete ${doctor.name || 'this doctor'}'s profile? It will be removed from the patient directory and database. Appointment history will be kept. This cannot be undone.`
+    )
+    if (!confirmed) return
+
+    setDeletingId(doctor._id)
+    try {
+      await deleteDoctor(doctor._id)
+    } finally {
+      setDeletingId(null)
     }
   }
 
@@ -315,6 +331,14 @@ const DoctorsList = () => {
                     <span className="admin-doctor-card__switch-track" aria-hidden="true" />
                   </label>
                 </footer>
+                <button
+                  className="admin-doctor-card__delete"
+                  type="button"
+                  disabled={deletingId === doctor._id}
+                  onClick={() => handleDeleteDoctor(doctor)}
+                >
+                  {deletingId === doctor._id ? 'Deleting profile…' : 'Delete doctor profile'}
+                </button>
               </article>
             ))}
           </div>

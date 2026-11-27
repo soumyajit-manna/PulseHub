@@ -150,6 +150,16 @@
   background: rgb(255 255 255 / 18%);
 }
 
+.doctor-page__button--danger-light {
+  border-color: rgb(255 220 216 / 55%);
+  color: #fff;
+  background: rgb(141 35 41 / 26%);
+}
+
+.doctor-page__button--danger-light:hover:not(:disabled) {
+  background: rgb(141 35 41 / 46%);
+}
+
 .doctor-page__button--primary {
   color: #fff;
   background: #177d6a;
@@ -1105,7 +1115,9 @@
 }
 
 .doctor-profile-edit-form input[type="text"],
-.doctor-profile-edit-form input[type="number"] {
+.doctor-profile-edit-form input[type="number"],
+.doctor-profile-edit-form select,
+.doctor-profile-edit-form textarea {
   width: 100%;
   min-height: 40px;
   padding: 0 11px;
@@ -1118,9 +1130,23 @@
   font-size: 11px;
 }
 
-.doctor-profile-edit-form input:focus {
+.doctor-profile-edit-form textarea {
+  min-height: 96px;
+  padding: 10px 11px;
+  resize: vertical;
+}
+
+.doctor-profile-edit-form input:focus,
+.doctor-profile-edit-form select:focus,
+.doctor-profile-edit-form textarea:focus {
   border-color: #80c4b5;
   box-shadow: 0 0 0 3px rgb(37 168 138 / 9%);
+}
+
+.doctor-profile-edit-form__credentials {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .doctor-profile-edit-form__address {

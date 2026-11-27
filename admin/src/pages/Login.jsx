@@ -32,11 +32,11 @@ const Login = () => {
       if (role === 'Admin') {
         localStorage.setItem('aToken', data.token)
         setAToken(data.token)
-        navigate('/admin-dashboard')
+        navigate('/admin-welcome')
       } else {
         localStorage.setItem('dToken', data.token)
         setDToken(data.token)
-        navigate('/doctor-dashboard')
+        navigate('/doctor-welcome')
       }
     } catch (error) {
       panelNotifications.error(friendlyPanelRequestError(error, "We couldn't sign you in. Please try again."))
