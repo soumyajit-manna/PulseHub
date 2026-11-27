@@ -71,7 +71,7 @@ const Navbar = () => {
         <nav className="pulse-nav__links" aria-label="Primary navigation">
           <div className="pulse-nav__dock">{renderNavigationItems()}</div>
           <a
-            href="https://prescripto-admin-theta.vercel.app"
+            href="https://pulsehub-admin.vercel.app"
             className="pulse-nav__admin"
           >
             Admin portal
@@ -176,7 +176,7 @@ const Navbar = () => {
           <nav className="pulse-nav__mobile-links" aria-label="Mobile navigation">
             {renderNavigationItems(true)}
             <a
-              href="https://prescripto-admin-theta.vercel.app"
+              href="https://pulsehub-admin.vercel.app"
               className="pulse-nav__link pulse-nav__link--mobile"
               onClick={closeMobileMenu}
             >
