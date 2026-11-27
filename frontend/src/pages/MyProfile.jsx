@@ -92,6 +92,7 @@ const MyProfile = () => {
   }
 
   const activeProfile = isEditing ? draftProfile : userData
+  const ProfileContainer = isEditing ? 'form' : 'div'
 
   return (
     <main className="my-profile-page">
@@ -120,7 +121,10 @@ const MyProfile = () => {
           )}
         </section>
       ) : (
-        <form className="my-profile-form" onSubmit={updateUserProfileData}>
+        <ProfileContainer
+          className="my-profile-form"
+          onSubmit={isEditing ? updateUserProfileData : undefined}
+        >
           <section className="my-profile-overview" aria-label="Profile overview">
             <div className="my-profile-overview__identity">
               <div className="my-profile-avatar">
@@ -278,7 +282,7 @@ const MyProfile = () => {
               </div>
             </section>
           </div>
-        </form>
+        </ProfileContainer>
       )}
     </main>
   )
