@@ -9,6 +9,22 @@ const templateEnvironmentVariables = {
   refundProcessed: "EMAILJS_TEMPLATE_APPOINTMENT_UPDATE",
 };
 
+const describeEmailError = (error) => {
+  if (!error || typeof error !== "object") {
+    return String(error);
+  }
+
+  const details = {};
+  for (const property of ["name", "message", "status", "text", "code"]) {
+    const value = error[property];
+    if (typeof value === "string" || typeof value === "number") {
+      details[property] = value;
+    }
+  }
+
+  return Object.keys(details).length > 0 ? JSON.stringify(details) : String(error);
+};
+
 const formatAppointmentDate = (slotDate) => {
   const [day, month, year] = String(slotDate || "")
     .split("_")
@@ -104,16 +120,18 @@ export const scheduleUserNotification = (event, recipient, eventParams = {}) => 
       console.info(`[email] ${event} notification accepted (${response.status})`);
     })
     .catch((error) => {
-      const message = error instanceof Error ? error.message : String(error);
-      console.error(`[email] ${event} notification failed: ${message}`);
+      console.error(
+        `[email] ${event} notification failed: ${describeEmailError(error)}`
+      );
     });
 
   if (process.env.VERCEL) {
     try {
       waitUntil(delivery);
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      console.error(`[email] ${event} background scheduling failed: ${message}`);
+      console.error(
+        `[email] ${event} background scheduling failed: ${describeEmailError(error)}`
+      );
       void delivery;
     }
   } else {
