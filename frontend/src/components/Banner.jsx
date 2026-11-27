@@ -1,27 +1,85 @@
-import React from 'react'
-import { assets } from '../assets/assets'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from "react-router-dom";
+import doctorPhoto from "../assets/pulsehub-doctor-photo.jpg";
+import doctorAvatar from "../assets/pulsehub-doctor-avatar.svg";
+import "./Banner.css";
 
 const Banner = () => {
-    const navigate = useNavigate()
-    return (
-        <div className='flex bg-primary rounded-lg px-6 smx-14 md:px-14 lg:px-12 my-20 md:mx-10'>
-            {/* ----- Left Side ----- */}
-            <div className='flex-1 py-8 sm:py-10 md:py-16 lg:py-24 lg:pl-5'>
-                <div className='text-xl sm:text-2xl md:text-3xl lg:text-5xl font-semibold text-white'>
-                    <p>Book Appointment</p>
-                    <p className='mt-4'>With 100+ Trusted Doctors</p>
-                </div>
-                <button onClick={() => { navigate('/login'); scrollTo(0, 0) }} className='bg-white text sm sm:text-base text-gray-600 px-8 py-3 rounded-full mt-6 hover:scale-105 transition-all'>Create account</button>
-            </div>
+  const navigate = useNavigate();
 
+  return (
+    <section className="appointment-cta" aria-labelledby="appointment-cta-title">
+      <div className="appointment-cta__glow" aria-hidden="true" />
+      <div className="appointment-cta__copy">
+        <p className="appointment-cta__eyebrow">
+          <span className="appointment-cta__pulse" aria-hidden="true" />
+          CARE THAT MOVES WITH YOU
+        </p>
+        <h2 id="appointment-cta-title">
+          Your health,
+          <br />
+          <span>in good hands.</span>
+        </h2>
+        <p className="appointment-cta__description">
+          Find your fit from 100+ trusted doctors and book your next appointment
+          with confidence.
+        </p>
 
-            {/* ----- Right Side ----- */}
-            <div className='hidden md:block md:w-1/2 lg:w-[370px] relative'>
-                <img className='w-full absolute bottom-0 righ-0 max-w-md' src={assets.appointment_img} alt="" />
-            </div>
+        <div className="appointment-cta__actions">
+          <button
+            type="button"
+            className="appointment-cta__button"
+            onClick={() => {
+              navigate("/login");
+              window.scrollTo(0, 0);
+            }}
+          >
+            Create your account
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4 10h12m-5-5 5 5-5 5" />
+            </svg>
+          </button>
+          <Link to="/doctors" className="appointment-cta__link">
+            Meet our doctors
+          </Link>
         </div>
-    )
-}
 
-export default Banner
+        <div className="appointment-cta__assurance">
+          <span className="appointment-cta__check" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none">
+              <path d="m3.5 8.2 2.8 2.7 6.2-6.1" />
+            </svg>
+          </span>
+          A simpler way to put your health first
+        </div>
+      </div>
+
+      <div className="appointment-cta__art">
+        <div className="appointment-cta__photo-frame">
+          <img
+            className="appointment-cta__doctor"
+            src={doctorPhoto}
+            alt="Doctor in a white coat, ready to help"
+          />
+          <span className="appointment-cta__photo-shade" aria-hidden="true" />
+        </div>
+        <div className="appointment-cta__floating-card appointment-cta__floating-card--doctors">
+          <img
+            className="appointment-cta__avatar"
+            src={doctorAvatar}
+            alt=""
+          />
+          <span>
+            <strong>100+ trusted doctors</strong>
+            <small>Care for every stage of life</small>
+          </span>
+        </div>
+        <div className="appointment-cta__floating-card appointment-cta__floating-card--booking">
+          <span className="appointment-cta__booking-dot" aria-hidden="true" />
+          Appointments, made easy
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default Banner;

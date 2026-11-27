@@ -1,61 +1,59 @@
-import React from 'react'
-import { useContext } from 'react'
+import { useCallback, useContext, useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { AppContext } from '../context/AppContext'
-import { useState } from 'react'
-import { toast } from 'react-toastify'
 import axios from 'axios'
-import { useEffect } from 'react'
-import { useNavigate } from "react-router-dom"
+import { friendlyApiError, friendlyRequestError, notifications } from '../utils/notifications'
+import './MyAppointments.css'
 
 const MyAppointments = () => {
-
   const { backendUrl, token, getDoctorsData } = useContext(AppContext)
-
   const [appointments, setAppointments] = useState([])
+  const [isLoading, setIsLoading] = useState(Boolean(token))
+  const [hasLoadError, setHasLoadError] = useState(false)
   const months = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-
   const slotDateFormat = (slotDate) => {
     const dateArray = slotDate.split('_')
-    return dateArray[0] + " " + months[Number(dateArray[1])] + " " + dateArray[2]
+    return `${dateArray[0]} ${months[Number(dateArray[1])]} ${dateArray[2]}`
   }
 
   const navigate = useNavigate()
 
-
-  const getUserAppointments = async () => {
+  const getUserAppointments = useCallback(async () => {
+    setIsLoading(true)
+    setHasLoadError(false)
     try {
       const { data } = await axios.get(backendUrl + '/api/user/appointments', { headers: { token } })
 
       if (data.success) {
-        setAppointments(data.appointments.reverse())
-        console.log(data.appointments);
+        setAppointments([...data.appointments].reverse())
+      } else {
+        setHasLoadError(true)
       }
     } catch (error) {
-      console.log(error)
-      toast.error(error.message)
+      setHasLoadError(true)
+      console.error(error)
+    } finally {
+      setIsLoading(false)
     }
-  }
+  }, [backendUrl, token])
 
   const cancelAppointment = async (appointmentId) => {
-
     try {
-
       const { data } = await axios.post(backendUrl + '/api/user/cancel-appointment', { appointmentId }, { headers: { token } })
       if (data.success) {
-        toast.success(data.message)
+        notifications.success('Your appointment has been cancelled.')
         getUserAppointments()
         getDoctorsData()
       } else {
-        toast.error(data.message)
+        notifications.error(friendlyApiError(data.message, "We couldn't cancel your appointment. Please try again."))
       }
     } catch (error) {
-      console.log(error)
-      toast.error(error.message)
+      console.error(error)
+      notifications.error(friendlyRequestError(error, "We couldn't cancel your appointment. Please try again."))
     }
   }
 
   const initPay = (order) => {
-
     const options = {
       key: import.meta.env.VITE_RAZORPAY_KEY_ID,
       amount: order.amount,
@@ -65,19 +63,19 @@ const MyAppointments = () => {
       order_id: order.id,
       receipt: order.receipt,
       handler: async (response) => {
-        console.log(response)
-
         try {
-
           const { data } = await axios.post(backendUrl + '/api/user/verifyRazorpay', response, { headers: { token } })
 
           if (data.success) {
+            notifications.success('Your payment was successful.')
             getUserAppointments()
             navigate('/my-appointments')
+          } else {
+            notifications.error(friendlyApiError(data.message, "We couldn't confirm your payment. Please contact support if money was deducted."))
           }
         } catch (error) {
-          console.log(error)
-          toast.error(error.message)
+          console.error(error)
+          notifications.error(friendlyRequestError(error, "We couldn't confirm your payment. Please contact support if money was deducted."))
         }
       }
     }
@@ -87,64 +85,163 @@ const MyAppointments = () => {
   }
 
   const appointmentRazorpay = async (appointmentId) => {
-
     try {
-
       const { data } = await axios.post(backendUrl + '/api/user/payment-razorpay', { appointmentId }, { headers: { token } })
       if (data.success) {
-
         initPay(data.order)
+      } else {
+        notifications.error(friendlyApiError(data.message, "We couldn't start your payment. Please try again."))
       }
     } catch (error) {
-
+      console.error(error)
+      notifications.error(friendlyRequestError(error, "We couldn't start your payment. Please try again."))
     }
   }
 
   useEffect(() => {
     if (token) {
       getUserAppointments()
+    } else {
+      setAppointments([])
+      setHasLoadError(false)
+      setIsLoading(false)
     }
-  }, [token])
+  }, [getUserAppointments, token])
 
   return (
-    <div>
+    <main className="my-appointments-page">
+      <header className="my-appointments-header">
+        <div>
+          <p className="my-appointments-eyebrow"><span aria-hidden="true" /> YOUR CARE, AT A GLANCE</p>
+          <h1>My <span>appointments.</span></h1>
+          <p className="my-appointments-header__description">
+            Keep track of your upcoming visits and appointment history.
+          </p>
+        </div>
+        {!isLoading && !hasLoadError && appointments.length > 0 && (
+          <p className="my-appointments-header__count">
+            <strong>{String(appointments.length).padStart(2, '0')}</strong>
+            <span>{appointments.length === 1 ? 'appointment' : 'appointments'}</span>
+          </p>
+        )}
+      </header>
 
-      <p className='pb-3 mt-12 font-medium text-zinc-700 border-b'>My appointments</p>
-
-      <div>
-
-        {appointments.map((item, index) => (
-          <div className='grid grid-cols-[1fr_2fr] gap-4 sm:flex sm:gap-6 py-2 border-b' key={index}>
-            <div>
-              <img className='w-32 bg-indigo-50' src={item.docData.image} alt="" />
-            </div>
-            <div className='flex-1 text-sm text-zinc-600'>
-              <p className='text-neutral-800 font-semibold'>{item.docData.name}</p>
-              <p>{item.docData.speciality}</p>
-              <p className='text-zinc-700 font-medium mt-1'>Address:</p>
-              <p className='text-xs'>{item.docData.address.line1}</p>
-              <p className='text-xs'>{item.docData.address.line2}</p>
-              <p className='text-xs mt-1'> <span className='text-sm text-neutral-700 font-medium'> Date & Time: </span> {slotDateFormat(item.slotDate)} |  {item.slotTime}
-              </p>
-            </div>
-
-            <div></div>
-
-            <div className='flex flex-col gap-2 justify-end'>
-              {!item.cancelled && item.payment && !item.isCompleted && <button className='sm:min-w-48 py-2 border rounded text-stone-500 bg-indigo-50'>Paid</button>}
-              {!item.cancelled && !item.payment && !item.isCompleted && <button onClick={() => appointmentRazorpay(item._id)} className='text-sm text-stone-500 text-center sm:min-w-48 py-2 border rounded hover:bg-primary hover:text-white transition-all duration-300'>Pay online</button>}
-              {!item.cancelled && !item.isCompleted && <button onClick={() => cancelAppointment(item._id)} className='text-sm text-stone-500 text-center sm:min-w-48 py-2 border rounded hover:bg-red-600 hover:text-white transition-all duration-300'>Cancel appointment</button>}
-              {item.cancelled && !item.isCompleted && <button className='sm:min-w-48 py-2 border border-red-500 rounded text-red-500'>Appointment cancelled</button>}
-              {
-                item.isCompleted && <button className='sm:min-w-48 py-2 border border-green-500 rounded text-green-500'>Completed</button>
-              }
-            </div>
+      <section className="my-appointments-list" aria-label="Appointment history" aria-live="polite">
+        {isLoading ? (
+          <div className="my-appointments-loading" role="status">
+            <span className="my-appointments-loading__label">Loading your appointments</span>
+            {[0, 1].map((item) => (
+              <div className="my-appointment-skeleton" key={item} aria-hidden="true">
+                <span />
+                <div><i /><i /><i /></div>
+                <div><i /><i /></div>
+              </div>
+            ))}
           </div>
-        ))}
+        ) : hasLoadError ? (
+          <div className="my-appointments-message" role="alert">
+            <p className="my-appointments-eyebrow"><span aria-hidden="true" /> TEMPORARY ISSUE</p>
+            <h2>We couldn&apos;t load your appointments.</h2>
+            <p>Please check your connection and try again.</p>
+            <button type="button" onClick={getUserAppointments}>Try again</button>
+          </div>
+        ) : appointments.length === 0 ? (
+          <div className="my-appointments-message my-appointments-message--empty">
+            <span className="my-appointments-message__icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none">
+                <rect x="5.5" y="8" width="21" height="19" rx="3" />
+                <path d="M11 5.5v5M21 5.5v5M6 13h20M11 18h3m4 0h3m-10 4h3" />
+              </svg>
+            </span>
+            <p className="my-appointments-eyebrow"><span aria-hidden="true" /> A FRESH START</p>
+            <h2>No appointments yet.</h2>
+            <p>Your booked visits will appear here. Find a doctor whenever you&apos;re ready.</p>
+            <Link to="/doctors" className="my-appointments-message__link">
+              Find a doctor
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4 10h12m-5-5 5 5-5 5" />
+              </svg>
+            </Link>
+          </div>
+        ) : (
+          appointments.map((item) => {
+            const doctor = item.docData
+            const address = [doctor.address?.line1, doctor.address?.line2].filter(Boolean).join(', ')
+            const status = item.cancelled
+              ? 'Cancelled'
+              : item.isCompleted
+                ? 'Completed'
+                : item.payment
+                  ? 'Paid'
+                  : 'Payment due'
+            const statusClass = item.cancelled
+              ? 'is-cancelled'
+              : item.isCompleted
+                ? 'is-completed'
+                : item.payment
+                  ? 'is-paid'
+                  : 'is-due'
 
-      </div>
+            return (
+              <article className="my-appointment" key={item._id}>
+                <div className="my-appointment__doctor">
+                  <img src={doctor.image} alt={`Portrait of ${doctor.name}`} />
+                  <div>
+                    <p className="my-appointment__speciality">{doctor.speciality}</p>
+                    <h2>{doctor.name}</h2>
+                    <span className={`my-appointment__status ${statusClass}`}>
+                      <span aria-hidden="true" />
+                      {status}
+                    </span>
+                  </div>
+                </div>
 
-    </div>
+                <dl className="my-appointment__details">
+                  <div>
+                    <dt>Date</dt>
+                    <dd>{slotDateFormat(item.slotDate)}</dd>
+                  </div>
+                  <div>
+                    <dt>Time</dt>
+                    <dd>{item.slotTime}</dd>
+                  </div>
+                  {address && (
+                    <div className="my-appointment__location">
+                      <dt>Location</dt>
+                      <dd>{address}</dd>
+                    </div>
+                  )}
+                </dl>
+
+                <div className="my-appointment__actions">
+                  {!item.cancelled && !item.payment && !item.isCompleted && (
+                    <button
+                      className="my-appointment__pay"
+                      type="button"
+                      onClick={() => appointmentRazorpay(item._id)}
+                    >
+                      Pay online
+                      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="M4 10h12m-5-5 5 5-5 5" />
+                      </svg>
+                    </button>
+                  )}
+                  {!item.cancelled && !item.isCompleted && (
+                    <button
+                      className="my-appointment__cancel"
+                      type="button"
+                      onClick={() => cancelAppointment(item._id)}
+                    >
+                      Cancel appointment
+                    </button>
+                  )}
+                </div>
+              </article>
+            )
+          })
+        )}
+      </section>
+    </main>
   )
 }
 

@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { createContext } from "react";
 import axios from 'axios'
-import { toast } from 'react-toastify'
+import { friendlyPanelApiError, friendlyPanelRequestError, panelNotifications } from '../utils/notifications'
 
 
 
@@ -14,94 +14,152 @@ const DoctorContextProvider = (props) => {
     const [dToken, setDToken] = useState(localStorage.getItem('dToken') ? localStorage.getItem('dToken') : '')
 
     const [appointments, setAppointments] = useState([])
+    const [appointmentsLoading, setAppointmentsLoading] = useState(false)
+    const [appointmentsError, setAppointmentsError] = useState(false)
     const [dashData, setDashData] = useState(false)
-
+    const [dashboardLoading, setDashboardLoading] = useState(false)
+    const [dashboardError, setDashboardError] = useState(false)
     const [profileData, setProfileData] = useState(false)
+    const [profileLoading, setProfileLoading] = useState(false)
+    const [profileError, setProfileError] = useState(false)
+    const [profileUpdating, setProfileUpdating] = useState(false)
 
 
-    const getAppointments = async () => {
+    const getAppointments = useCallback(async () => {
+        setAppointmentsLoading(true)
+        setAppointmentsError(false)
         try {
             const { data } = await axios.get(backendUrl + '/api/doctor/appointments', { headers: { dToken } })
 
             if (data.success) {
-                setAppointments(data.appointments)
-                console.log(data.appointments)
+                setAppointments(data.appointments || [])
+                return true
             } else {
-                toast.error(data.message)
+                setAppointmentsError(true)
+                return false
             }
         } catch (error) {
-            console.log(error)
-            toast.error(error.message)
+            console.error(error)
+            setAppointmentsError(true)
+            return false
+        } finally {
+            setAppointmentsLoading(false)
         }
-    }
+    }, [backendUrl, dToken])
 
-    const completeAppointment = async (appointmentId) => {
+    const completeAppointment = useCallback(async (appointmentId) => {
         try {
             const { data } = await axios.post(backendUrl + '/api/doctor/complete-appointment', { appointmentId }, { headers: { dToken } })
             if (data.success) {
-                toast.success(data.message)
-                getAppointments()
+                panelNotifications.success('Visit marked complete.')
+                await getAppointments()
+                return true
             } else {
-                toast.error(data.message)
+                panelNotifications.error(friendlyPanelApiError(data.message, "We couldn't complete this visit. Please try again."))
+                return false
             }
         } catch (error) {
-            console.log(error)
-            toast.error(error.message)
+            console.error(error)
+            panelNotifications.error(friendlyPanelRequestError(error, "We couldn't complete this visit. Please try again."))
+            return false
         }
-    }
+    }, [backendUrl, dToken, getAppointments])
 
 
-    const cancelAppointment = async (appointmentId) => {
+    const cancelAppointment = useCallback(async (appointmentId) => {
         try {
             const { data } = await axios.post(backendUrl + '/api/doctor/cancel-appointment', { appointmentId }, { headers: { dToken } })
             if (data.success) {
-                toast.success(data.message)
-                getAppointments()
+                panelNotifications.success('Appointment cancelled.')
+                await getAppointments()
+                return true
             } else {
-                toast.error(data.message)
+                panelNotifications.error(friendlyPanelApiError(data.message, "We couldn't cancel this appointment. Please try again."))
+                return false
             }
         } catch (error) {
-            console.log(error)
-            toast.error(error.message)
+            console.error(error)
+            panelNotifications.error(friendlyPanelRequestError(error, "We couldn't cancel this appointment. Please try again."))
+            return false
         }
-    }
+    }, [backendUrl, dToken, getAppointments])
 
-    const getDashData = async () => {
+    const getDashData = useCallback(async () => {
+        setDashboardLoading(true)
+        setDashboardError(false)
         try {
             const { data } = await axios.get(backendUrl + '/api/doctor/dashboard', { headers: { dToken } })
             if (data.success) {
                 setDashData(data.dashData)
-                console.log(data.dashData)
+                return true
             } else {
-                toast.error(data.message)
+                setDashboardError(true)
+                return false
             }
         } catch (error) {
-            console.log(error)
-            toast.error(error.message)
+            console.error(error)
+            setDashboardError(true)
+            return false
+        } finally {
+            setDashboardLoading(false)
         }
-    }
+    }, [backendUrl, dToken])
 
-    const getProfileData = async () => {
+    const getProfileData = useCallback(async () => {
+        setProfileLoading(true)
+        setProfileError(false)
         try {
             const { data } = await axios.get(backendUrl + '/api/doctor/profile', { headers: { dToken } })
             if (data.success) {
                 setProfileData(data.profileData)
-                console.log(data.profileData)
+                return true
             }
+            setProfileError(true)
+            return false
         } catch (error) {
-            console.log(error)
-            toast.error(error.message)
+            console.error(error)
+            setProfileError(true)
+            return false
+        } finally {
+            setProfileLoading(false)
         }
-    }
+    }, [backendUrl, dToken])
+
+    const updateDoctorProfile = useCallback(async (profileUpdate) => {
+        setProfileUpdating(true)
+        try {
+            const { data } = await axios.post(
+                backendUrl + '/api/doctor/update-profile',
+                profileUpdate,
+                { headers: { dToken } }
+            )
+
+            if (data.success) {
+                setProfileData((currentProfile) => ({ ...currentProfile, ...profileUpdate }))
+                panelNotifications.success('Your profile changes are saved.')
+                return true
+            }
+
+            panelNotifications.error(friendlyPanelApiError(data.message, "We couldn't save your profile. Please try again."))
+            return false
+        } catch (error) {
+            console.error(error)
+            panelNotifications.error(friendlyPanelRequestError(error, "We couldn't save your profile. Please try again."))
+            return false
+        } finally {
+            setProfileUpdating(false)
+        }
+    }, [backendUrl, dToken])
 
     const value = {
         dToken, setDToken,
         backendUrl,
         appointments, setAppointments,
-        getAppointments,
+        getAppointments, appointmentsLoading, appointmentsError,
         completeAppointment, cancelAppointment,
-        dashData, setDashData, getDashData,
-        profileData, setProfileData, getProfileData
+        dashData, setDashData, getDashData, dashboardLoading, dashboardError,
+        profileData, setProfileData, getProfileData, profileLoading, profileError,
+        updateDoctorProfile, profileUpdating
     }
 
     return (

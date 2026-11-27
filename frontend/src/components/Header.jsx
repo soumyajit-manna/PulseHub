@@ -1,27 +1,75 @@
-import React from 'react'
-import { assets } from '../assets/assets'
+import { Link } from "react-router-dom";
+import { assets } from "../assets/assets";
+import heroConsultation from "../assets/pulsehub-hero-consultation.jpg";
+import "./Header.css";
 
 const Header = () => {
-    return (
-        <div className='flex flex-col md:flex-row flex-wrap bg-primary rounded-lg px-6 lg:px-20'>
+  return (
+    <section className="pulse-hero" aria-labelledby="pulse-hero-title">
+      <div className="pulse-hero__copy">
+        <p className="pulse-hero__eyebrow">
+          <span aria-hidden="true" />
+          A SIMPLER WAY TO SEE A DOCTOR
+        </p>
+        <h1 id="pulse-hero-title">
+          Care that fits
+          <br />
+          <span>real life.</span>
+        </h1>
+        <p className="pulse-hero__description">
+          Meet trusted doctors, find the right care, and book your next
+          appointment in just a few clicks.
+        </p>
 
-            {/* -----Left Side----- */}
-            <div className='md:w-1/2 flex flex-col items-start justify-center gap-4 py-10 m-auto md:py-[10vw] md:mb-[-30px]'>
-                <p className='text-3xl md:text-4xl lg:text-5xl text-white font-semibold leading-tight md:leading-tight lg:leading-tight'>Book Appointment <br /> With Trusted Doctors</p>
-                <div className='flex flex-col md:flex-row items-center gap-3 text-white text-sm font-light'>
-                    <img className='w-28' src={assets.group_profiles} alt="" />
-                    <p>Simply browse through our extensive list of trusted doctors, <br className='hidden sm:block' />schedule your appointment hassle-free</p>
-                </div>
-                <a href="#speciality" className='flex items-center gap-2 bg-white  px-8 py-3 rounded-full text-gray-600 text-sm m-auto md:m-0 hover:scale-105 transition-all duration-300'>Book appointment <img className='w-3' src={assets.arrow_icon} alt="" /></a>
-            </div>
-
-            {/* -----Right Side----- */}
-            <div className='md:w-1/2 relative'>
-                <img className='w-full md:absolute bottom-0 h-auto rounded-lg' src={assets.header_img} alt="" />
-            </div>
-
+        <div className="pulse-hero__actions">
+          <Link to="/doctors" className="pulse-hero__primary">
+            Find your doctor
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4 10h12m-5-5 5 5-5 5" />
+            </svg>
+          </Link>
+          <a href="#speciality" className="pulse-hero__secondary">
+            Explore specialities
+          </a>
         </div>
-    )
-}
 
-export default Header
+        <div className="pulse-hero__trust">
+          <img src={assets.group_profiles} alt="" />
+          <span className="pulse-hero__trust-copy">
+            <strong>100+ trusted doctors</strong>
+            <small>Care for every stage of life</small>
+          </span>
+        </div>
+      </div>
+
+      <div className="pulse-hero__visual">
+        <div className="pulse-hero__frame">
+          <span className="pulse-hero__visual-label">
+            <span aria-hidden="true" />
+            CARE, CONNECTED
+          </span>
+          <img
+            className="pulse-hero__photo"
+            src={heroConsultation}
+            alt="Doctor discussing care with a patient in a clinic"
+            loading="eager"
+          />
+          <div className="pulse-hero__note">
+            <span className="pulse-hero__note-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M7.5 3.75v3m9-3v3m-12 3h15m-13.5-4.5h12a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 6 18.75v-12a1.5 1.5 0 0 1 1.5-1.5Z" />
+                <path d="m9 14 2 2 4-4" />
+              </svg>
+            </span>
+            <span>
+              <strong>Appointments, made easy</strong>
+              <small>Find care in a few taps</small>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default Header;

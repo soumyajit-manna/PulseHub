@@ -1,8 +1,26 @@
-# React + Vite
+# PulseHub Admin and Doctor Portal
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This Vite application contains the shared login and role-based portal for administrators and doctors. Administrators can manage doctors and appointments; doctors can review appointments, see dashboard information, and update their profiles.
 
-Currently, two official plugins are available:
+For complete project architecture, backend configuration, setup instructions, and API overview, see the [root project README](../README.md).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Quick start
+
+Create `admin/.env`:
+
+```dotenv
+VITE_BACKEND_URL=http://localhost:4000
+```
+
+Then run:
+
+```bash
+npm install
+npm run dev -- --port 5174
+```
+
+Available scripts:
+
+- `npm run build` - create the production build in `dist/`
+- `npm run preview` - preview the production build
+- `npm run lint` - run ESLint

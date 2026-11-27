@@ -1,114 +1,191 @@
-import React from 'react'
-import { useContext } from 'react'
-import { useState } from 'react'
-import { AppContext } from '../context/AppContext'
+import { useContext, useEffect, useState } from 'react'
 import axios from 'axios'
-import { toast } from 'react-toastify'
 import { useNavigate } from 'react-router-dom'
-import { useEffect } from 'react'
-import { assets } from '../assets/assets'
+import { AppContext } from '../context/AppContext'
+import heroImage from '../assets/pulsehub-hero-consultation.jpg'
+import { friendlyApiError, friendlyRequestError, notifications } from '../utils/notifications'
+import './Login.css'
 
 const Login = () => {
-
   const { backendUrl, token, setToken } = useContext(AppContext)
   const navigate = useNavigate()
-
   const [state, setState] = useState('Sign Up')
-
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const isSignUp = state === 'Sign Up'
 
   const onSubmitHandler = async (event) => {
     event.preventDefault()
+    setIsSubmitting(true)
 
     try {
+      const endpoint = isSignUp ? '/api/user/register' : '/api/user/login'
+      const payload = isSignUp ? { name, email, password } : { email, password }
+      const { data } = await axios.post(backendUrl + endpoint, payload)
 
-      if (state === 'Sign Up') {
-
-        const { data } = await axios.post(backendUrl + '/api/user/register', { name, email, password })
-
-        if (data.success) {
-          localStorage.setItem('token', data.token)
-          setToken(data.token)
-        } else {
-          toast.error(data.message)
-        }
-
+      if (data.success) {
+        localStorage.setItem('token', data.token)
+        setToken(data.token)
       } else {
-
-        const { data } = await axios.post(backendUrl + '/api/user/login', { email, password })
-
-        if (data.success) {
-          localStorage.setItem('token', data.token)
-          setToken(data.token)
-        } else {
-          toast.error(data.message)
-        }
+        notifications.error(friendlyApiError(data.message, "We couldn't sign you in. Please check your details and try again."))
       }
     } catch (error) {
-      toast.error(error.message)
+      notifications.error(friendlyRequestError(error, "We couldn't sign you in. Please try again."))
+    } finally {
+      setIsSubmitting(false)
     }
   }
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [])
 
   useEffect(() => {
     if (token) {
       navigate('/')
     }
-  }, [token])
-
-  const handleMouseOver = (e) => {
-    // Randomize the position of the cat
-    const randomX = Math.random() * 80; // 80% of the form width
-    const randomY = Math.random() * 80; // 80% of the form height
-    e.target.style.transform = `translate(${randomX}%, ${randomY}%)`;
-  };
+  }, [token, navigate])
 
   return (
-    <form onSubmit={onSubmitHandler} className='min-h-[80vh] flex items-center'>
-      <div className='flex flex-col gap-3 m-auto items-start p-8 min-w-[340px] sm:min-w-96 border rounded-xl text-zinc-600 text-sm shadow-lg'>
+    <main className="pulse-auth">
+      <img className="pulse-auth__backdrop" src={heroImage} alt="" aria-hidden="true" />
+      <div className="pulse-auth__scrim" aria-hidden="true" />
+      <div className="pulse-auth__layout">
+        <section className="pulse-auth__form-side">
+          <div className="pulse-auth__form-wrap">
+            <div
+              key={state}
+              className={`pulse-auth__form-content ${isSignUp ? 'pulse-auth__form-content--signup' : 'pulse-auth__form-content--login'}`}
+            >
+              <div className="pulse-auth__form-kicker">
+                <span className="pulse-auth__kicker-line" />
+                {isSignUp ? 'YOUR PULSEHUB ACCOUNT' : 'WELCOME BACK'}
+              </div>
 
-        <p className='text-2xl font-semibold'> {state === 'Sign Up' ? "Create Account" : 'Login'} </p>
+              <h1 className="pulse-auth__title">
+                {isSignUp ? 'Care starts here.' : 'Good to see you again.'}
+              </h1>
+              <p className="pulse-auth__subtitle">
+                {isSignUp
+                  ? 'Create an account to find and book the care you need.'
+                  : 'Sign in to pick up where you left off.'}
+              </p>
 
-        <p>Please {state === 'Sign Up' ? "sign up" : 'login'} to book appointment</p>
+              <form className="pulse-auth__form" onSubmit={onSubmitHandler}>
+                {isSignUp && (
+                  <label className="pulse-auth__field">
+                    <span>Full name</span>
+                    <input
+                      type="text"
+                      name="name"
+                      autoComplete="name"
+                      placeholder="Your name"
+                      value={name}
+                      onChange={(event) => setName(event.target.value)}
+                      required
+                    />
+                  </label>
+                )}
 
-        {
-          state === "Sign Up" && <div className='w-full'>
-            <p>Full Name</p>
-            <input className='border border-zinc-300 rounded w-full p-2 mt-1' type="text" onChange={(e) => setName(e.target.value)} value={name} required />
+                <label className="pulse-auth__field">
+                  <span>Email address</span>
+                  <input
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    required
+                  />
+                </label>
+
+                <label className="pulse-auth__field">
+                  <span>Password</span>
+                  <span className="pulse-auth__password-wrap">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      name="password"
+                      autoComplete={isSignUp ? 'new-password' : 'current-password'}
+                      placeholder="Enter your password"
+                      value={password}
+                      onChange={(event) => setPassword(event.target.value)}
+                      required
+                    />
+                    <button
+                      className="pulse-auth__password-toggle"
+                      type="button"
+                      onClick={() => setShowPassword((visible) => !visible)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showPassword ? 'HIDE' : 'SHOW'}
+                    </button>
+                  </span>
+                </label>
+
+                <button
+                  className="pulse-auth__submit"
+                  type="submit"
+                  disabled={isSubmitting}
+                >
+                  <span>{isSubmitting ? 'Please wait…' : isSignUp ? 'Create account' : 'Sign in'}</span>
+                  {!isSubmitting && (
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                      <path d="M4 10h11m-4-4 4 4-4 4" />
+                    </svg>
+                  )}
+                </button>
+              </form>
+            </div>
+
+            <p className="pulse-auth__switch">
+              {isSignUp ? 'Already have an account?' : 'New to PulseHub?'}
+              <button
+                type="button"
+                onClick={() => setState(isSignUp ? 'Login' : 'Sign Up')}
+              >
+                {isSignUp ? 'Sign in' : 'Create an account'}
+              </button>
+            </p>
+
+            <div className="pulse-auth__secure-note">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M10 2.5 4 5v4.3c0 3.8 2.6 6.7 6 8.2 3.4-1.5 6-4.4 6-8.2V5l-6-2.5Z" />
+                <path d="m7.5 9.8 1.7 1.7 3.5-3.7" />
+              </svg>
+              <span>Your health journey, on your terms.</span>
+            </div>
           </div>
-        }
+        </section>
 
-        <div className='w-full'>
-          <p>Email</p>
-          <input className='border border-zinc-300 rounded w-full p-2 mt-1' type="email" onChange={(e) => setEmail(e.target.value)} value={email} required />
-        </div>
+        <section className="pulse-auth__story" aria-label="Welcome to PulseHub">
+          <div className="pulse-auth__eyebrow">
+            <span className="pulse-auth__eyebrow-dot" />
+            A BETTER WAY TO FIND CARE
+          </div>
 
-        <div className='w-full'>
-          <p>Password</p>
-          <input className='border border-zinc-300 rounded w-full p-2 mt-1' type="password" onChange={(e) => setPassword(e.target.value)} value={password} required />
-        </div>
+          <div className="pulse-auth__headline">
+            <span>Care that</span>
+            <span>feels more</span>
+            <span className="pulse-auth__headline-accent">human.</span>
+          </div>
 
-        <button type='submit' className='bg-primary text-white w-full py-2 rounded-md text-base'>{state === 'Sign Up' ? "Create Account" : 'Login'}</button>
+          <p className="pulse-auth__intro">
+            Meet the right doctor, book with confidence, and make your next
+            health decision feel a little simpler.
+          </p>
 
-        {
-          state === "Sign Up"
-            ? <p>Already have an account? <span onClick={() => setState('Login')} className='text-primary underline cursor-pointer'>Login here</span></p>
-            : <p>Create an new account? <span onClick={() => setState('Sign Up')} className='text-primary underline cursor-pointer'>Click here</span></p>
-        }
-
-
-        {/* Cat Image */}
-        <img
-          src={assets.cat_icon} // Update with the correct path to your cat image
-          alt="cat"
-          className=" cursor-pointer absolute w-14 h-14 transition-transform duration-100"
-          style={{ top: '20%', left: '50%', transform: 'translate(-50%, -50%)' }} // Centered initially
-          onMouseOver={handleMouseOver}
-        />
-
+          <div className="pulse-auth__story-footer">
+            <span className="pulse-auth__footer-line" />
+            <span>Thoughtful care starts here</span>
+          </div>
+          <div className="pulse-auth__corner-mark" aria-hidden="true">PH<span>•</span></div>
+        </section>
       </div>
-    </form>
+    </main>
   )
 }
 

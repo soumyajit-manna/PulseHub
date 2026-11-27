@@ -1,87 +1,196 @@
-import React from "react";
-import { assets } from "../assets/assets";
-import { NavLink, useNavigate } from "react-router-dom";
-import { useState } from "react";
-import { useContext } from "react";
+import { useContext, useState } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { AppContext } from "../context/AppContext";
+import { assets } from "../assets/assets";
+import "./Navbar.css";
+
+const navigationItems = [
+  { to: "/", label: "Home", end: true },
+  { to: "/doctors", label: "Find a doctor" },
+  { to: "/about", label: "About" },
+  { to: "/contact", label: "Contact" },
+];
+
+const PulseHubBrand = () => (
+  <Link to="/" className="pulse-nav__brand" aria-label="PulseHub home">
+    <span className="pulse-nav__mark" aria-hidden="true">
+      <svg viewBox="0 0 40 40" fill="none">
+        <path d="M5 21h7l4-9 7 17 4-9h8" />
+      </svg>
+    </span>
+    <span className="pulse-nav__brand-copy">
+      <span className="pulse-nav__wordmark">
+        Pulse<span>Hub</span>
+      </span>
+      <span className="pulse-nav__tagline">CARE, CONNECTED</span>
+    </span>
+  </Link>
+);
+
+const ArrowIcon = () => (
+  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <path d="M4 10h12m-5-5 5 5-5 5" />
+  </svg>
+);
 
 const Navbar = () => {
   const navigate = useNavigate();
-
-  const { token, setToken, userData } = useContext(AppContext)
-
+  const { token, setToken, userData } = useContext(AppContext);
   const [showMenu, setShowMenu] = useState(false);
+  const [showAccountMenu, setShowAccountMenu] = useState(false);
+
+  const closeMobileMenu = () => setShowMenu(false);
 
   const logout = () => {
-    setToken(false)
-    localStorage.removeItem('token')
-  }
+    setToken(false);
+    localStorage.removeItem("token");
+    setShowAccountMenu(false);
+  };
+
+  const renderNavigationItems = (mobile = false) =>
+    navigationItems.map((item, index) => (
+      <NavLink
+        key={item.to}
+        to={item.to}
+        end={item.end}
+        onClick={mobile ? closeMobileMenu : undefined}
+        className={({ isActive }) =>
+          `pulse-nav__link${isActive ? " is-active" : ""}${mobile ? " pulse-nav__link--mobile" : ""}`
+        }
+      >
+        <span className="pulse-nav__link-index">0{index + 1}</span>
+        <span>{item.label}</span>
+      </NavLink>
+    ));
 
   return (
-    <div className="flex items-center justify-between text-sm py-4 mb-5 border-b border-b-gray-400" >
-      <img onClick={() => navigate('/')} className="w-44 cursor-pointer" src={assets.logo} alt="" />
-      <ul className="hidden md:flex items-start gap-5 font-medium">
-        <NavLink to="/">
-          <li className="py-1">HOME</li>
-          <hr className="border-none outline-none h-0.5 bg-primary w-3/5 m-auto hidden" />
-        </NavLink>
-        <NavLink to="/doctors">
-          <li className="py-1">ALL DOCTORS</li>
-          <hr className="border-none outline-none h-0.5 bg-primary w-3/5 m-auto hidden" />
-        </NavLink>
-        <NavLink to="/about">
-          <li className="py-1">ABOUT</li>
-          <hr className="border-none outline-none h-0.5 bg-primary w-3/5 m-auto hidden" />
-        </NavLink>
-        <NavLink to="contact">
-          <li className="py-1">CONTACT</li>
-          <hr className="border-none outline-none h-0.5 bg-primary w-3/5 m-auto hidden" />
-        </NavLink>
+    <div className="pulse-nav-shell">
+      <header className="pulse-nav">
+        <PulseHubBrand />
 
-        <a href="https://prescripto-admin-theta.vercel.app" className='bg-blue-100 border border-blue-500 px-5 text-xs py-1 rounded-full m-auto'>
-          <p className='mt-1'>ADMIN PANEL</p>
-        </a>
-        
-      </ul>
-      <div className="flex items-center gap-4">
-        {
-          token && userData
-            ? <div className="flex items-center gap-2 cursor-pointer group relative">
+        <nav className="pulse-nav__links" aria-label="Primary navigation">
+          <div className="pulse-nav__dock">{renderNavigationItems()}</div>
+          <a
+            href="https://prescripto-admin-theta.vercel.app"
+            className="pulse-nav__admin"
+          >
+            Admin portal
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 12 12 4M5 4h7v7" />
+            </svg>
+          </a>
+        </nav>
 
-              <img className="w-8 rounded-full" src={userData.image} alt="" />
-              <img className="w-2.5" src={assets.dropdown_icon} alt="" />
-
-              <div className="absolute top-0  right-0 pt-14 text-base font-medium text-gray-600 z-20 hidden group-hover:block">
-                <div className=" min-w-48 bg-stone-100 rounded flex flex-col gap-4 p-4">
-                  <p onClick={() => navigate('my-profile')} className='hover:text-black cursor-pointer'>My Profile</p>
-                  <p onClick={() => navigate('my-appointments')} className='hover:text-black cursor-pointer'>My Appointments</p>
-                  <p onClick={logout} className='hover:text-black cursor-pointer'>Logout</p>
+        <div className="pulse-nav__actions">
+          {token && userData ? (
+            <div className="pulse-nav__account">
+              <button
+                type="button"
+                className="pulse-nav__account-trigger"
+                aria-label="Open account menu"
+                aria-haspopup="menu"
+                aria-expanded={showAccountMenu}
+                onClick={() => setShowAccountMenu((open) => !open)}
+              >
+                <img src={userData.image} alt="" />
+                <span className="pulse-nav__account-name">
+                  {userData.name || "My account"}
+                </span>
+                <img
+                  className="pulse-nav__chevron"
+                  src={assets.dropdown_icon}
+                  alt=""
+                />
+              </button>
+              {showAccountMenu && (
+                <div className="pulse-nav__account-menu" role="menu">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      navigate("/my-profile");
+                      setShowAccountMenu(false);
+                    }}
+                  >
+                    My profile
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      navigate("/my-appointments");
+                      setShowAccountMenu(false);
+                    }}
+                  >
+                    My appointments
+                  </button>
+                  <button type="button" role="menuitem" onClick={logout}>
+                    Sign out
+                  </button>
                 </div>
-              </div>
-
+              )}
             </div>
-            : <button onClick={() => navigate("/login")} className="bg-primary text-white px-8 py-3 rounded-full font-light hidden md:block"> Create account </button>
-        }
-        <img onClick={() => setShowMenu(true)} className="w-6 md:hidden" src={assets.menu_icon} alt="" />
-        {/* ----- Mobile Menu ----- */}
-        <div className={` ${showMenu ? 'fixed w-full' : 'h-0 w-0'} md:hidden right-0 top-0 bottom-0 z-20 overflow-hidden bg-white transition-all`}>
-          <div className="flex items-center justify-between px-5 py-6">
-            <img className="w-36" src={assets.logo} alt="" />
-            <img className="w-7" onClick={() => setShowMenu(false)} src={assets.cross_icon} alt="" />
-          </div>
-          <ul className="flex flex-col items-center gap-2 mt-5 px-5 text-lg font-medium">
-            <NavLink onClick={() => setShowMenu(false)} to='/'><p className='px-4 py-2 rounded inline-block'>HOME</p></NavLink>
-            <NavLink onClick={() => setShowMenu(false)} to='/doctors'><p className='px-4 py-2 rounded inline-block'>ALL DOCTORS</p></NavLink>
-            <NavLink onClick={() => setShowMenu(false)} to='/about'><p className='px-4 py-2 rounded inline-block'>ABOUT</p></NavLink>
-            <NavLink onClick={() => setShowMenu(false)} to='/contact'><p className='px-4 py-2 rounded inline-block'>CONTACT</p></NavLink>
-            <a href="https://prescripto-admin-theta.vercel.app" className='px-4 py-2 rounded inline-block'>ADMIN PANEL</a>
-          </ul>
+          ) : (
+            <button
+              type="button"
+              className="pulse-nav__cta"
+              onClick={() => {
+                navigate("/login")
+                window.scrollTo(0, 0)
+              }}
+            >
+              Create account
+              <ArrowIcon />
+            </button>
+          )}
+
+          <button
+            type="button"
+            className="pulse-nav__menu-trigger"
+            aria-label={showMenu ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={showMenu}
+            onClick={() => setShowMenu((open) => !open)}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
         </div>
-      </div>
+      </header>
+
+      {showMenu && (
+        <div className="pulse-nav__mobile-panel">
+          <div className="pulse-nav__mobile-head">
+            <PulseHubBrand />
+            <button
+              type="button"
+              className="pulse-nav__mobile-close"
+              aria-label="Close navigation menu"
+              onClick={closeMobileMenu}
+            >
+              <span />
+              <span />
+            </button>
+          </div>
+          <p className="pulse-nav__mobile-kicker">YOUR NEXT STEP IN CARE</p>
+          <nav className="pulse-nav__mobile-links" aria-label="Mobile navigation">
+            {renderNavigationItems(true)}
+            <a
+              href="https://prescripto-admin-theta.vercel.app"
+              className="pulse-nav__link pulse-nav__link--mobile"
+              onClick={closeMobileMenu}
+            >
+              <span className="pulse-nav__link-index">↗</span>
+              <span>Admin portal</span>
+            </a>
+          </nav>
+          <p className="pulse-nav__mobile-footnote">
+            Find care that fits your life.
+          </p>
+        </div>
+      )}
     </div>
   );
 };
-
-
 
 export default Navbar;

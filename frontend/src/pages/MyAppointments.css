@@ -1,0 +1,514 @@
+.my-appointments-page {
+  width: 92vw;
+  min-height: 55vh;
+  margin: clamp(2rem, 4vw, 3.5rem) calc(50% - 46vw) clamp(4rem, 8vw, 7rem);
+  color: #0a2b39;
+}
+
+.my-appointments-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-bottom: 1.6rem;
+  border-bottom: 1px solid #dfe9e6;
+}
+
+.my-appointments-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  color: #168f88;
+  font-size: 0.58rem;
+  font-weight: 720;
+  letter-spacing: 0.16em;
+}
+
+.my-appointments-eyebrow > span {
+  width: 0.4rem;
+  height: 0.4rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #27b9a7;
+  box-shadow: 0 0 0 0.2rem rgba(39, 185, 167, 0.11);
+}
+
+.my-appointments-header h1 {
+  margin: 0.85rem 0 0;
+  color: #0a2b39;
+  font-size: clamp(2.55rem, 5vw, 4.1rem);
+  font-weight: 500;
+  letter-spacing: -0.075em;
+  line-height: 0.99;
+}
+
+.my-appointments-header h1 span {
+  color: #188f88;
+}
+
+.my-appointments-header__description {
+  margin: 0.7rem 0 0;
+  color: #788b8d;
+  font-size: 0.76rem;
+  line-height: 1.6;
+}
+
+.my-appointments-header__count {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0 0 0.15rem;
+  white-space: nowrap;
+}
+
+.my-appointments-header__count strong {
+  color: #168f88;
+  font-size: 1.5rem;
+  font-weight: 620;
+  letter-spacing: -0.06em;
+}
+
+.my-appointments-header__count span {
+  color: #839294;
+  font-size: 0.65rem;
+}
+
+.my-appointments-list {
+  margin-top: 0.35rem;
+}
+
+.my-appointment {
+  display: grid;
+  grid-template-columns: minmax(13rem, 0.9fr) minmax(0, 1.35fr) minmax(9rem, 0.65fr);
+  align-items: center;
+  gap: clamp(1rem, 2.4vw, 2rem);
+  padding: 1.5rem 0;
+  border-bottom: 1px solid #e4ece9;
+  animation: my-appointment-enter 450ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.my-appointment__doctor {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.my-appointment__doctor img {
+  width: 5rem;
+  height: 5.8rem;
+  flex: 0 0 auto;
+  border-radius: 0.7rem;
+  object-fit: cover;
+  object-position: center 18%;
+  background: #e6f0ec;
+}
+
+.my-appointment__doctor > div {
+  min-width: 0;
+}
+
+.my-appointment__speciality {
+  overflow: hidden;
+  margin: 0;
+  color: #168f88;
+  font-size: 0.54rem;
+  font-weight: 720;
+  letter-spacing: 0.1em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.my-appointment__doctor h2 {
+  overflow: hidden;
+  margin: 0.35rem 0 0;
+  color: #153a43;
+  font-size: 0.95rem;
+  font-weight: 640;
+  letter-spacing: -0.035em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.my-appointment__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.55rem;
+  color: #718589;
+  font-size: 0.58rem;
+}
+
+.my-appointment__status > span {
+  width: 0.36rem;
+  height: 0.36rem;
+  border-radius: 50%;
+  background: #d29b4d;
+}
+
+.my-appointment__status.is-paid > span,
+.my-appointment__status.is-completed > span {
+  background: #28a58f;
+}
+
+.my-appointment__status.is-cancelled > span {
+  background: #d47772;
+}
+
+.my-appointment__details {
+  display: grid;
+  grid-template-columns: minmax(6rem, 0.85fr) minmax(5rem, 0.7fr) minmax(8rem, 1.3fr);
+  gap: 0.8rem;
+  margin: 0;
+}
+
+.my-appointment__details > div {
+  min-width: 0;
+  padding-left: 0.85rem;
+  border-left: 1px solid #e1ebe8;
+}
+
+.my-appointment__details dt {
+  color: #879799;
+  font-size: 0.53rem;
+  font-weight: 660;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.my-appointment__details dd {
+  margin: 0.4rem 0 0;
+  color: #34545a;
+  font-size: 0.67rem;
+  font-weight: 570;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.my-appointment__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.55rem;
+}
+
+.my-appointment__pay {
+  display: inline-flex;
+  min-height: 2.65rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #16414a;
+  border-radius: 0.65rem;
+  color: #f3fbf8;
+  background: linear-gradient(115deg, #164650, #0b303a);
+  box-shadow: 0 6px 14px rgba(11, 59, 64, 0.1);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.65rem;
+  font-weight: 620;
+  transition: box-shadow 180ms ease, transform 180ms ease;
+}
+
+.my-appointment__pay:hover {
+  box-shadow: 0 9px 18px rgba(11, 59, 64, 0.18);
+  transform: translateY(-1px);
+}
+
+.my-appointment__pay svg,
+.my-appointments-message__link svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.my-appointment__cancel {
+  min-height: 2rem;
+  padding: 0.35rem 0.4rem;
+  border: 0;
+  color: #849294;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.59rem;
+  transition: color 160ms ease;
+}
+
+.my-appointment__cancel:hover {
+  color: #b94d4b;
+}
+
+.my-appointments-message {
+  max-width: 42rem;
+  margin: clamp(3rem, 8vw, 6rem) auto;
+  padding: 1rem 0;
+}
+
+.my-appointments-message h2 {
+  margin: 0.85rem 0 0;
+  color: #10353e;
+  font-size: clamp(1.7rem, 4vw, 2.55rem);
+  font-weight: 560;
+  letter-spacing: -0.065em;
+}
+
+.my-appointments-message > p:not(.my-appointments-eyebrow) {
+  margin: 0.6rem 0 0;
+  color: #718589;
+  font-size: 0.75rem;
+  line-height: 1.7;
+}
+
+.my-appointments-message__icon {
+  display: grid;
+  width: 3.4rem;
+  height: 3.4rem;
+  margin-bottom: 1.3rem;
+  place-items: center;
+  border-radius: 50%;
+  color: #168f88;
+  background: #e9f5f0;
+}
+
+.my-appointments-message__icon svg {
+  width: 1.7rem;
+  height: 1.7rem;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.my-appointments-message__link,
+.my-appointments-message button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  margin-top: 1.15rem;
+  padding: 0.65rem 0.95rem;
+  border: 1px solid #16414a;
+  border-radius: 0.65rem;
+  color: #f3fbf8;
+  background: linear-gradient(115deg, #164650, #0b303a);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.66rem;
+  font-weight: 620;
+  text-decoration: none;
+  transition: box-shadow 180ms ease, transform 180ms ease;
+}
+
+.my-appointments-message__link:hover,
+.my-appointments-message button:hover {
+  box-shadow: 0 8px 18px rgba(11, 59, 64, 0.16);
+  transform: translateY(-1px);
+}
+
+.my-appointments-loading__label {
+  display: block;
+  padding: 1rem 0;
+  color: #788b8d;
+  font-size: 0.67rem;
+}
+
+.my-appointment-skeleton {
+  display: grid;
+  grid-template-columns: 5rem minmax(12rem, 0.9fr) minmax(18rem, 1.35fr);
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid #e4ece9;
+}
+
+.my-appointment-skeleton > span,
+.my-appointment-skeleton i {
+  display: block;
+  border-radius: 0.35rem;
+  background: linear-gradient(100deg, #e8efec 20%, #f5f8f6 45%, #e8efec 70%);
+  background-size: 220% 100%;
+  animation: my-appointment-shimmer 1.5s ease-in-out infinite;
+}
+
+.my-appointment-skeleton > span {
+  width: 5rem;
+  height: 5.8rem;
+  border-radius: 0.7rem;
+}
+
+.my-appointment-skeleton div {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.my-appointment-skeleton i {
+  width: 68%;
+  height: 0.55rem;
+}
+
+.my-appointment-skeleton i:first-child {
+  width: 42%;
+  height: 0.7rem;
+}
+
+.my-appointments-page :focus-visible {
+  outline: 3px solid #28a99c;
+  outline-offset: 3px;
+}
+
+@keyframes my-appointment-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes my-appointment-shimmer {
+  to {
+    background-position: -220% 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .my-appointment {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1rem 1.4rem;
+  }
+
+  .my-appointment__doctor {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .my-appointment__details {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .my-appointment__actions {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 9rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .my-appointments-page {
+    width: 92vw;
+    margin-top: 1.5rem;
+    margin-bottom: 4rem;
+  }
+
+  .my-appointments-header {
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding-bottom: 1.15rem;
+  }
+
+  .my-appointments-header h1 {
+    font-size: clamp(2.55rem, 11vw, 3.5rem);
+  }
+
+  .my-appointments-header__description {
+    max-width: 20rem;
+    font-size: 0.68rem;
+  }
+
+  .my-appointments-header__count {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+    padding-top: 1.65rem;
+  }
+
+  .my-appointments-header__count strong {
+    font-size: 1.2rem;
+  }
+
+  .my-appointments-header__count span {
+    font-size: 0.54rem;
+  }
+
+  .my-appointment {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    padding: 1.2rem 0;
+  }
+
+  .my-appointment__doctor img {
+    width: 4.15rem;
+    height: 4.8rem;
+  }
+
+  .my-appointment__details {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.9rem 0.5rem;
+  }
+
+  .my-appointment__details > div {
+    padding-left: 0.65rem;
+  }
+
+  .my-appointment__location {
+    grid-column: 1 / -1;
+  }
+
+  .my-appointment__actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.75rem;
+  }
+
+  .my-appointment__pay {
+    min-height: 2.55rem;
+  }
+
+  .my-appointment__cancel {
+    text-align: left;
+  }
+
+  .my-appointments-message {
+    margin: 3rem 0;
+  }
+
+  .my-appointment-skeleton {
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: 0.9rem;
+  }
+
+  .my-appointment-skeleton > span {
+    width: 4rem;
+    height: 4.8rem;
+    grid-row: span 2;
+  }
+
+  .my-appointment-skeleton div:last-child {
+    grid-column: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .my-appointments-page *,
+  .my-appointments-page *::before,
+  .my-appointments-page *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

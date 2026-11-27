@@ -1,33 +1,141 @@
-import React, { useContext } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { AppContext } from '../context/AppContext'
+import { useContext } from "react";
+import { Link } from "react-router-dom";
+import { AppContext } from "../context/AppContext";
+import "./TopDoctors.css";
 
 const TopDoctors = () => {
+  const { doctors, doctorsLoading } = useContext(AppContext);
+  const featuredDoctors = doctors.slice(0, 10);
+  const doctorCount = doctorsLoading
+    ? "--"
+    : String(featuredDoctors.length).padStart(2, "0");
 
-    const navigate = useNavigate()
-    const { doctors } = useContext(AppContext)
-
-    return (
-        <div className='flex flex-col items-center gap-4 my-16 text-gray-900 md:mx-10'>
-            <h1 className='text-3xl font-medium'>Top Doctors to Book</h1>
-            <p className='sm:w-1/3 text-center text-sm'>Simply browse through our extensive list of trusted doctors.</p>
-            <div className='w-full grid grid-cols-auto gap-4 pt-5 gap-y-6 px-3 sm:px-0'>
-                {doctors.slice(0, 10).map((item, index) => (
-                    <div onClick={() => { navigate(`/appointment/${item._id}`); scrollTo(0, 0) }} className='border border-blue-200 rounded-xl overflow-hidden cursor-pointer hover:translate-y-[-10px] transition-all duration-500'>
-                        <img className='bg-blue-50' src={item.image} alt="" />
-                        <div className='p-4'>
-                            <div className={`flex items-center gap-2 text-sm text-center ${item.available ? 'text-green-500' : 'text-gray-500'} `}>
-                                <p className={`w-2 h-2 ${item.available ? 'bg-green-500' : 'bg-gray-500'}  rounded-full`}></p><p>{item.available ? 'Available' : 'Not Available'}</p>
-                            </div>
-                            <p className='text-gray-900 text-lg font-medium'> {item.name} </p>
-                            <p className='text-gray-600 text-sm'> {item.speciality} </p>
-                        </div>
-                    </div>
-                ))}
-            </div>
-            <button onClick={() => { navigate('/doctors'); scrollTo(0, 0) }} className='bg-blue-50 text-gray-600 px-12 py-3 rounded-full mt-10'>more</button>
+  return (
+    <section
+      className="top-doctors"
+      aria-labelledby="top-doctors-title"
+    >
+      <header className="top-doctors__header">
+        <div className="top-doctors__intro">
+          <p className="top-doctors__eyebrow">
+            <span aria-hidden="true" />
+            THE PULSEHUB DIRECTORY
+          </p>
+          <h2 id="top-doctors-title">
+            Care starts with the
+            <br />
+            <span>right doctor.</span>
+          </h2>
+          <p className="top-doctors__description">
+            Meet trusted specialists ready to make your next step in care feel
+            easier.
+          </p>
         </div>
-    )
-}
 
-export default TopDoctors
+        <div className="top-doctors__header-action">
+          <div
+            className="top-doctors__count"
+            aria-label={
+              doctorsLoading ? "Loading doctor count" : `${doctorCount} doctors`
+            }
+          >
+            <strong>{doctorCount}</strong>
+            <span>doctors<br />to explore</span>
+          </div>
+          <Link
+            to="/doctors"
+            className="top-doctors__browse"
+            onClick={() => window.scrollTo(0, 0)}
+          >
+            Browse all doctors
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4 10h12m-5-5 5 5-5 5" />
+            </svg>
+          </Link>
+        </div>
+      </header>
+
+      {doctorsLoading ? (
+        <div
+          className="top-doctors__loading"
+          role="status"
+          aria-live="polite"
+          aria-label="Loading doctor directory"
+        >
+          <div className="top-doctors__loading-message">
+            <span className="top-doctors__spinner" aria-hidden="true" />
+            <span>
+              <strong>Finding trusted doctors</strong>
+              <small>
+                Loading the directory. This may take a little while on a slower
+                connection.
+              </small>
+            </span>
+          </div>
+          <div className="top-doctors__skeleton-grid" aria-hidden="true">
+            {Array.from({ length: 4 }, (_, index) => (
+              <div className="top-doctors__skeleton-card" key={index}>
+                <span className="top-doctors__skeleton-image" />
+                <span className="top-doctors__skeleton-line" />
+                <span className="top-doctors__skeleton-line is-short" />
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : featuredDoctors.length > 0 ? (
+        <div className="top-doctors__grid">
+          {featuredDoctors.map((doctor, index) => (
+            <Link
+              to={`/appointment/${doctor._id}`}
+              onClick={() => window.scrollTo(0, 0)}
+              className="top-doctors__card"
+              key={doctor._id}
+              aria-label={`Book an appointment with ${doctor.name}`}
+            >
+              <img
+                className="top-doctors__photo"
+                src={doctor.image}
+                alt={`Portrait of ${doctor.name}`}
+                loading="lazy"
+              />
+              <span className="top-doctors__number" aria-hidden="true">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <span
+                className={`top-doctors__availability${doctor.available ? " is-available" : " is-unavailable"}`}
+              >
+                <span aria-hidden="true" />
+                {doctor.available ? "Available" : "Not available"}
+              </span>
+              <span className="top-doctors__details">
+                <span className="top-doctors__speciality">{doctor.speciality}</span>
+                <strong>{doctor.name}</strong>
+                <span className="top-doctors__card-action">
+                  Book appointment
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M4 10h12m-5-5 5 5-5 5" />
+                  </svg>
+                </span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      ) : (
+        <div className="top-doctors__empty" role="status">
+          <span className="top-doctors__empty-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <path d="M4 21h8l4-9 7 17 4-9h9" />
+            </svg>
+          </span>
+          <div>
+            <span className="top-doctors__empty-label">DIRECTORY STATUS</span>
+            <strong>Doctor profiles are unavailable right now.</strong>
+            <p>Check back shortly or browse the full doctor directory.</p>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+};
+
+export default TopDoctors;

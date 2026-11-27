@@ -1,9 +1,8 @@
-import React from 'react'
 import { useContext } from 'react'
 import { AdminContext } from '../context/AdminContext'
-import { assets } from '../assets/assets'
 import { useNavigate } from 'react-router-dom'
 import { DoctorContext } from '../context/DoctorContext'
+import './Navbar.css'
 
 const Navbar = () => {
 
@@ -20,13 +19,33 @@ const Navbar = () => {
     }
 
     return (
-        <div className=' flex justify-between items-center px-4 sm:px-10 py-3 border-b bg-white'>
-            <div className='flex items-center gap-2 text-xs'>
-                <img className='w-36 sm:w-40 cursor-pointer' src={assets.admin_logo} alt="" />
-                <p className='border px-2.5 py-005 rounded-full border-gray-500 text-gray-600'>{aToken ? 'Admin' : 'Doctor'}</p>
+        <header className="portal-topbar">
+            <div className="portal-topbar__inner">
+                <div className="portal-topbar__identity">
+                    <div className="portal-topbar__brand" aria-label="PulseHub">
+                        <span className="portal-topbar__mark" aria-hidden="true">
+                            <svg viewBox="0 0 40 40" fill="none">
+                                <path d="M5 21h7l4-9 7 17 4-9h8" />
+                            </svg>
+                        </span>
+                        <span className="portal-topbar__brand-copy">
+                            <span className="portal-topbar__wordmark">Pulse<span>Hub</span></span>
+                            <span className="portal-topbar__tagline">CARE, CONNECTED</span>
+                        </span>
+                    </div>
+                    <span className={`portal-topbar__role${dToken && !aToken ? ' portal-topbar__role--doctor' : ''}`}>
+                        <span aria-hidden="true" />
+                        {aToken ? 'Admin workspace' : 'Doctor workspace'}
+                    </span>
+                </div>
+                <button onClick={logout} className="portal-topbar__logout" type="button">
+                    <span>Logout</span>
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="M8 4H4v12h4m3-3 4-3-4-3m4 3H7" />
+                    </svg>
+                </button>
             </div>
-            <button onClick={logout} className='bg-primary text-white text-sm px-10 py-2 rounded-full'>Logout</button>
-        </div>
+        </header>
     )
 }
 

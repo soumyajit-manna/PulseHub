@@ -1,0 +1,234 @@
+.portal-main {
+  min-width: 0;
+  width: 100%;
+}
+
+.portal-navigation {
+  position: relative;
+  z-index: 5;
+  border-bottom: 1px solid #e8eef0;
+  background: rgb(255 255 255 / 94%);
+  box-shadow: 0 5px 18px rgb(34 65 74 / 3%);
+}
+
+.portal-navigation--doctor {
+  border-bottom-color: #dceee7;
+  background: linear-gradient(100deg, #f7fcf9, #fff 70%);
+}
+
+.portal-navigation__inner {
+  display: flex;
+  max-width: 1600px;
+  min-height: 76px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 0 auto;
+  padding: 10px clamp(20px, 3.2vw, 52px);
+}
+
+.portal-navigation__caption {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 3px;
+}
+
+.portal-navigation__caption > span {
+  color: #8a9b9f;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+}
+
+.portal-navigation__caption > strong {
+  color: #27434c;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.portal-navigation__links {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.portal-navigation__links::-webkit-scrollbar {
+  display: none;
+}
+
+.portal-navigation__link {
+  position: relative;
+  display: inline-flex;
+  min-height: 46px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  color: #6f8187;
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+  transition: color 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.portal-navigation__link:hover {
+  transform: translateY(-1px);
+  color: #176f61;
+  background: #f5faf8;
+}
+
+.portal-navigation__link.is-active {
+  border-color: #e2efeb;
+  color: #176f61;
+  background: linear-gradient(135deg, #f3fbf8, #fff);
+  box-shadow: 0 4px 12px rgb(25 115 97 / 8%);
+}
+
+.portal-navigation__link.is-active::after {
+  position: absolute;
+  right: 16px;
+  bottom: -11px;
+  left: 16px;
+  height: 2px;
+  border-radius: 2px;
+  background: #23967e;
+  content: '';
+}
+
+.portal-navigation__link img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  opacity: .68;
+  transition: opacity 160ms ease;
+}
+
+.portal-navigation__icon {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  place-items: center;
+  border-radius: 9px;
+}
+
+.portal-navigation--doctor .portal-navigation__caption > span {
+  color: #438d79;
+}
+
+.portal-navigation--doctor .portal-navigation__caption > strong {
+  color: #174a4e;
+}
+
+.portal-navigation--doctor .portal-navigation__icon {
+  width: 31px;
+  height: 31px;
+  flex-basis: 31px;
+  background: #edf7f2;
+  transition: background 160ms ease;
+}
+
+.portal-navigation--doctor .portal-navigation__link.is-active {
+  border-color: #cfe9dd;
+  color: #126d5b;
+  background: linear-gradient(135deg, #eaf8f1, #fff);
+  box-shadow: 0 5px 15px rgb(28 121 92 / 11%);
+}
+
+.portal-navigation--doctor .portal-navigation__link.is-active::after {
+  background: #39a781;
+}
+
+.portal-navigation--doctor .portal-navigation__link:hover {
+  color: #126d5b;
+  background: #f0faf5;
+}
+
+.portal-navigation--doctor .portal-navigation__link:hover .portal-navigation__icon,
+.portal-navigation--doctor .portal-navigation__link.is-active .portal-navigation__icon {
+  background: #ddf1e7;
+}
+
+.portal-navigation__link.is-active img,
+.portal-navigation__link:hover img {
+  opacity: 1;
+}
+
+.portal-navigation__link:focus-visible {
+  outline: 3px solid rgb(45 163 139 / 35%);
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .portal-navigation__inner {
+    min-height: 66px;
+    gap: 12px;
+    padding: 8px 17px;
+  }
+
+  .portal-navigation__caption {
+    display: none;
+  }
+
+  .portal-navigation__links {
+    justify-content: flex-start;
+  }
+
+  .portal-navigation__link {
+    min-height: 43px;
+    padding: 0 13px;
+  }
+
+  .portal-navigation__link.is-active::after {
+    bottom: -9px;
+  }
+}
+
+@media (max-width: 420px) {
+  .portal-navigation__links {
+    gap: 4px;
+  }
+
+  .portal-navigation__link {
+    gap: 7px;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+
+  .portal-navigation--doctor .portal-navigation__inner {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .portal-navigation--doctor .portal-navigation__links {
+    width: 100%;
+    justify-content: space-between;
+    overflow: visible;
+  }
+
+  .portal-navigation--doctor .portal-navigation__link {
+    min-width: 0;
+    flex: 1 1 0;
+    justify-content: center;
+    gap: 5px;
+    padding: 0 6px;
+    font-size: 10px;
+  }
+
+  .portal-navigation--doctor .portal-navigation__icon {
+    width: 24px;
+    height: 24px;
+    flex-basis: 24px;
+  }
+
+  .portal-navigation--doctor .portal-navigation__link img {
+    width: 16px;
+    height: 16px;
+  }
+}

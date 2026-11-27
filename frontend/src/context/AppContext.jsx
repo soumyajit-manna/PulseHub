@@ -2,7 +2,6 @@ import { createContext } from "react";
 import axios from "axios"
 import { useState } from "react";
 import { useEffect } from "react";
-import { toast } from 'react-toastify'
 
 
 export const AppContext = createContext()
@@ -13,20 +12,25 @@ const AppContextProvider = (props) => {
     const backendUrl = import.meta.env.VITE_BACKEND_URL
 
     const [doctors, setDoctors] = useState([])
+    const [doctorsLoading, setDoctorsLoading] = useState(true)
     const [token, setToken] = useState(localStorage.getItem('token') ? localStorage.getItem('token') : false)
     const [userData, setUserData] = useState(false)
 
     const getDoctorsData = async () => {
+        setDoctorsLoading(true)
+        if (!backendUrl) {
+            setDoctorsLoading(false)
+            return
+        }
         try {
             const { data } = await axios.get(backendUrl + '/api/doctor/list')
             if (data.success) {
                 setDoctors(data.doctors)
-            } else {
-                toast.error(data.message)
             }
         } catch (error) {
             console.log(error)
-            toast.error(error.message)
+        } finally {
+            setDoctorsLoading(false)
         }
     }
 
@@ -37,16 +41,19 @@ const AppContextProvider = (props) => {
             if (data.success) {
                 setUserData(data.userData)
             } else {
-                toast.error(data.message)
+                const message = data.message?.toLowerCase() || ''
+                if (message.includes('token') || message.includes('signature') || message.includes('authorized')) {
+                    localStorage.removeItem('token')
+                    setToken(false)
+                }
             }
         } catch (error) {
             console.log(error)
-            toast.error(error.message)
         }
     }
 
     const value = {
-        doctors, getDoctorsData,
+        doctors, doctorsLoading, getDoctorsData,
         rupeeSymbol,
         token, setToken,
         backendUrl,

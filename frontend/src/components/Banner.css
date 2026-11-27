@@ -1,0 +1,462 @@
+.appointment-cta {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: 92vw;
+  min-height: 27rem;
+  grid-template-columns: minmax(0, 1.05fr) minmax(20rem, 0.95fr);
+  align-items: stretch;
+  margin-block: 5rem;
+  margin-inline: calc(50% - 46vw);
+  overflow: hidden;
+  border: 1px solid rgba(151, 221, 218, 0.22);
+  border-radius: 1.75rem;
+  color: #eaf5f5;
+  background:
+    radial-gradient(ellipse at 80% 47%, rgba(35, 166, 157, 0.2), transparent 38%),
+    linear-gradient(118deg, #071b29 0%, #0a2b39 54%, #0a3540 100%);
+  box-shadow: 0 24px 70px rgba(11, 40, 55, 0.14);
+}
+
+.appointment-cta__glow {
+  position: absolute;
+  z-index: -1;
+  top: -11rem;
+  left: -9rem;
+  width: 25rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #1c9a98;
+  filter: blur(115px);
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.appointment-cta__copy {
+  position: relative;
+  z-index: 2;
+  align-self: center;
+  padding: clamp(2.5rem, 5vw, 4.5rem);
+  animation: appointment-cta-enter 750ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.appointment-cta__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0 0 1.5rem;
+  color: #8bded3;
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.15em;
+}
+
+.appointment-cta__pulse {
+  position: relative;
+  width: 0.48rem;
+  height: 0.48rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #73e1c4;
+  box-shadow: 0 0 14px rgba(115, 225, 196, 0.75);
+}
+
+.appointment-cta__pulse::after {
+  position: absolute;
+  border: 1px solid rgba(115, 225, 196, 0.6);
+  border-radius: inherit;
+  animation: appointment-cta-ripple 2.2s ease-out infinite;
+  content: "";
+  inset: -4px;
+}
+
+.appointment-cta__copy h2 {
+  margin: 0;
+  color: #f0f8f7;
+  font-size: clamp(2.7rem, 4.6vw, 4.45rem);
+  font-weight: 500;
+  letter-spacing: -0.075em;
+  line-height: 0.99;
+}
+
+.appointment-cta__copy h2 span {
+  color: #79ddcf;
+  font-weight: 450;
+}
+
+.appointment-cta__description {
+  max-width: 29rem;
+  margin: 1.35rem 0 1.65rem;
+  color: #a9c1c7;
+  font-size: 0.96rem;
+  line-height: 1.8;
+}
+
+.appointment-cta__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+}
+
+.appointment-cta__button {
+  display: inline-flex;
+  min-height: 3.2rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  padding: 0.7rem 1.15rem 0.7rem 1.3rem;
+  border: 1px solid rgba(222, 255, 247, 0.62);
+  border-radius: 0.9rem;
+  color: #072129;
+  background: linear-gradient(120deg, #a9f1df, #76ddcf);
+  box-shadow: 0 8px 26px rgba(72, 215, 191, 0.12);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 650;
+  transition: transform 240ms ease, box-shadow 240ms ease, background 240ms ease;
+}
+
+.appointment-cta__button:hover {
+  transform: translateY(-3px);
+  background: linear-gradient(120deg, #c0f8e9, #8ae8d8);
+  box-shadow: 0 14px 34px rgba(72, 215, 191, 0.26);
+}
+
+.appointment-cta__button svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+  transition: transform 240ms ease;
+}
+
+.appointment-cta__button:hover svg {
+  transform: translateX(4px);
+}
+
+.appointment-cta__link {
+  position: relative;
+  padding: 0.45rem 0;
+  color: #c1d5d8;
+  font-size: 0.84rem;
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.appointment-cta__link::after {
+  position: absolute;
+  right: 0;
+  bottom: 0.15rem;
+  left: 0;
+  height: 1px;
+  background: #80e2d3;
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 220ms ease;
+}
+
+.appointment-cta__link:hover {
+  color: #80e2d3;
+}
+
+.appointment-cta__link:hover::after {
+  transform: scaleX(1);
+}
+
+.appointment-cta__assurance {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 1.65rem;
+  color: #8faeb6;
+  font-size: 0.73rem;
+}
+
+.appointment-cta__check {
+  display: grid;
+  width: 1.1rem;
+  height: 1.1rem;
+  place-items: center;
+  border: 1px solid rgba(121, 221, 207, 0.35);
+  border-radius: 50%;
+  color: #79ddcf;
+  background: rgba(121, 221, 207, 0.08);
+}
+
+.appointment-cta__check svg {
+  width: 0.7rem;
+  height: 0.7rem;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.appointment-cta__art {
+  position: relative;
+  min-height: 27rem;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.appointment-cta__art::before {
+  position: absolute;
+  z-index: -1;
+  background: radial-gradient(ellipse at 59% 55%, rgba(38, 168, 156, 0.3), transparent 63%);
+  content: "";
+  inset: 0;
+}
+
+.appointment-cta__photo-frame {
+  position: absolute;
+  z-index: 0;
+  inset: 0.45rem 0.4rem;
+  overflow: hidden;
+  border: 1px solid rgba(198, 243, 234, 0.32);
+  border-radius: 1.55rem;
+  background: #d7e1df;
+  box-shadow: 0 24px 55px rgba(0, 0, 0, 0.24);
+  animation: appointment-cta-photo-enter 850ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.appointment-cta__doctor {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 34%;
+  filter: saturate(0.88) contrast(0.97);
+  transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.appointment-cta:hover .appointment-cta__doctor {
+  transform: scale(1.035);
+}
+
+.appointment-cta__photo-shade {
+  position: absolute;
+  background:
+    linear-gradient(90deg, rgba(7, 27, 41, 0.2), transparent 48%),
+    linear-gradient(0deg, rgba(7, 27, 41, 0.3), transparent 44%);
+  content: "";
+  inset: 0;
+  pointer-events: none;
+}
+
+.appointment-cta__floating-card {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.8rem 0.95rem;
+  border: 1px solid rgba(205, 239, 238, 0.18);
+  border-radius: 0.9rem;
+  color: #dcecec;
+  background: rgba(8, 36, 48, 0.86);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+  font-size: 0.7rem;
+  backdrop-filter: blur(14px);
+  transition: transform 250ms ease, border-color 250ms ease;
+  animation: appointment-cta-card-float 5s ease-in-out infinite;
+}
+
+.appointment-cta__floating-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(121, 221, 207, 0.55);
+}
+
+.appointment-cta__floating-card--doctors {
+  top: 45%;
+  left: 1%;
+}
+
+.appointment-cta__floating-card--booking {
+  right: 4%;
+  bottom: 13%;
+  animation-delay: -2.5s;
+}
+
+.appointment-cta__floating-card strong,
+.appointment-cta__floating-card small {
+  display: block;
+}
+
+.appointment-cta__floating-card strong {
+  color: #f0fbfa;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.appointment-cta__floating-card small {
+  margin-top: 0.2rem;
+  color: #9fb9bf;
+  font-size: 0.64rem;
+}
+
+.appointment-cta__avatar {
+  display: block;
+  width: 2.35rem;
+  height: 2.35rem;
+  flex: 0 0 auto;
+  border: 1px solid rgba(216, 255, 243, 0.6);
+  border-radius: 50%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.24));
+}
+
+.appointment-cta__booking-dot {
+  width: 0.42rem;
+  height: 0.42rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #79ddcf;
+  box-shadow: 0 0 12px rgba(121, 221, 207, 0.75);
+}
+
+.appointment-cta a:focus-visible,
+.appointment-cta button:focus-visible {
+  outline: 2px solid #80e2d3;
+  outline-offset: 4px;
+}
+
+@keyframes appointment-cta-enter {
+  from {
+    transform: translateY(18px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes appointment-cta-card-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -6px;
+  }
+}
+
+@keyframes appointment-cta-photo-enter {
+  from {
+    transform: translateY(10px) scale(0.98);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes appointment-cta-ripple {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.8;
+  }
+
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .appointment-cta {
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, 0.8fr);
+  }
+
+  .appointment-cta__copy {
+    padding: 3rem 2rem;
+  }
+
+  .appointment-cta__copy h2 {
+    font-size: clamp(2.6rem, 5.5vw, 3.6rem);
+  }
+
+  .appointment-cta__art {
+    min-height: 25rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .appointment-cta {
+    grid-template-columns: 1fr;
+    margin-block: 4rem;
+    border-radius: 1.35rem;
+  }
+
+  .appointment-cta__copy {
+    padding: 2.5rem 1.5rem 1rem;
+  }
+
+  .appointment-cta__copy h2 {
+    font-size: clamp(2.75rem, 11vw, 4rem);
+  }
+
+  .appointment-cta__description {
+    margin-block: 1.15rem 1.45rem;
+  }
+
+  .appointment-cta__assurance {
+    margin-top: 1.25rem;
+  }
+
+  .appointment-cta__art {
+    min-height: clamp(18rem, 74vw, 23rem);
+  }
+
+  .appointment-cta__photo-frame {
+    inset: 0.25rem 0.2rem;
+    border-radius: 1.2rem;
+  }
+
+  .appointment-cta__floating-card--doctors {
+    top: 47%;
+    left: 3%;
+  }
+
+  .appointment-cta__floating-card--booking {
+    right: 3%;
+    bottom: 10%;
+  }
+}
+
+@media (max-width: 390px) {
+  .appointment-cta__copy {
+    padding-inline: 1.25rem;
+  }
+
+  .appointment-cta__actions {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .appointment-cta__floating-card {
+    padding: 0.65rem 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .appointment-cta *,
+  .appointment-cta *::before,
+  .appointment-cta *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

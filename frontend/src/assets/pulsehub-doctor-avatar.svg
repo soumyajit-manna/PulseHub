@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+  <defs>
+    <linearGradient id="avatar-bg" x1="8" y1="8" x2="88" y2="90" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B9F0E2"/>
+      <stop offset="1" stop-color="#4AAFA9"/>
+    </linearGradient>
+    <linearGradient id="coat" x1="48" y1="66" x2="48" y2="96" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F8FCFA"/>
+      <stop offset="1" stop-color="#D9ECE9"/>
+    </linearGradient>
+    <clipPath id="avatar-clip">
+      <circle cx="48" cy="48" r="47"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#avatar-clip)">
+    <circle cx="48" cy="48" r="47" fill="url(#avatar-bg)"/>
+    <path d="M7 98c2-19 13-29 31-32h20c18 3 29 13 31 32H7Z" fill="url(#coat)"/>
+    <path d="m36 63 12 11 12-11v-9H36v9Z" fill="#B87861"/>
+    <path d="M25 35c0-17 9-27 23-27s23 10 23 27v18c0 14-10 24-23 24S25 67 25 53V35Z" fill="#D99B7E"/>
+    <path d="M24 41c-4-22 8-34 25-34 17 0 27 12 23 34l-4-4-3-15c-10 4-21 5-33 3l-4 16-4 4Z" fill="#27353D"/>
+    <path d="M34 43c2-2 5-2 8 0M54 43c2-2 5-2 8 0" stroke="#573D38" stroke-width="2" stroke-linecap="round"/>
+    <path d="M38 49h.5M58 49h.5" stroke="#27353D" stroke-width="3" stroke-linecap="round"/>
+    <path d="m48 48-2 8 4 1" stroke="#B87861" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M42 62c3 3 9 3 12 0" stroke="#9D5E59" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="m35 66 13 12-9 10-10-19 6-3ZM61 66 48 78l9 10 10-19-6-3Z" fill="#FFF"/>
+    <path d="M37 69c-1 8 2 13 7 16m15-16c1 8-2 13-7 16" stroke="#4E9D9B" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="48" cy="86" r="3" fill="#4E9D9B"/>
+  </g>
+  <circle cx="48" cy="48" r="46.5" stroke="#D8FFF3" stroke-opacity=".75"/>
+</svg>

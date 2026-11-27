@@ -1,0 +1,81 @@
+.Toastify__toast-container {
+  z-index: 9999;
+  width: min(25rem, calc(100vw - 1.5rem));
+  padding: .75rem;
+}
+
+.Toastify__toast.panel-toast {
+  --panel-toast-accent: #218e7b;
+  min-height: 64px;
+  margin-bottom: 10px;
+  padding: 11px 13px;
+  overflow: hidden;
+  border: 1px solid #e1ece9;
+  border-left: 4px solid var(--panel-toast-accent);
+  border-radius: 15px;
+  color: #203b48;
+  background: linear-gradient(110deg, #fff 0%, #fbfefd 100%);
+  box-shadow: 0 14px 36px rgb(19 53 60 / 16%);
+  font-family: inherit;
+}
+
+.Toastify__toast.panel-toast.Toastify__toast--success {
+  --panel-toast-accent: #19866e;
+}
+
+.Toastify__toast.panel-toast.Toastify__toast--error {
+  --panel-toast-accent: #c94f59;
+  border-color: #f0dedd;
+  background: linear-gradient(110deg, #fff 0%, #fffafa 100%);
+}
+
+.Toastify__toast.panel-toast.Toastify__toast--warning {
+  --panel-toast-accent: #bf8429;
+  border-color: #efe5d2;
+  background: linear-gradient(110deg, #fff 0%, #fffdf8 100%);
+}
+
+.Toastify__toast-body.panel-toast__body {
+  margin: 0;
+  padding: 2px 5px;
+  color: #29444f;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.5;
+}
+
+.Toastify__toast-icon {
+  width: 19px;
+  margin-inline-end: 9px;
+}
+
+.Toastify__close-button {
+  align-self: center;
+  margin-left: 5px;
+  color: #5e777d;
+  opacity: .7;
+}
+
+.Toastify__close-button:hover,
+.Toastify__close-button:focus {
+  opacity: 1;
+}
+
+.Toastify__progress-bar {
+  height: 3px;
+  background: var(--panel-toast-accent, #218e7b);
+}
+
+@media (max-width: 480px) {
+  .Toastify__toast-container {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 8px;
+  }
+
+  .Toastify__toast.panel-toast {
+    margin-bottom: 6px;
+  }
+}

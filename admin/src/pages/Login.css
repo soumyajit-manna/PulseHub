@@ -1,0 +1,528 @@
+.portal-login {
+  display: grid;
+  min-height: 100vh;
+  grid-template-columns: minmax(0, 0.95fr) minmax(26rem, 1.05fr);
+  overflow: hidden;
+  background: #f4f8f7;
+  color: #0a2b39;
+}
+
+.portal-login__story {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  padding: clamp(2rem, 5vw, 4.5rem);
+  color: #eaf5f5;
+  background:
+    radial-gradient(ellipse at 68% 69%, rgba(35, 166, 157, 0.2), transparent 34%),
+    linear-gradient(145deg, #071b29 0%, #0a2b39 54%, #0b3540 100%);
+}
+
+.portal-login__story::after {
+  position: absolute;
+  z-index: -1;
+  top: 16%;
+  right: -14rem;
+  width: 35rem;
+  aspect-ratio: 1;
+  border: 1px solid rgba(138, 220, 207, 0.08);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3rem rgba(138, 220, 207, 0.025), 0 0 0 7rem rgba(138, 220, 207, 0.02);
+  content: "";
+}
+
+.portal-login__brand {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.75rem;
+  color: #f0f8f7;
+  font-size: 1.25rem;
+  font-weight: 650;
+  letter-spacing: -0.06em;
+  text-decoration: none;
+}
+
+.portal-login__brand > span:last-child > span {
+  color: #79ddcf;
+}
+
+.portal-login__brand-mark {
+  display: grid;
+  width: 2.55rem;
+  height: 2.55rem;
+  place-items: center;
+  border: 1px solid rgba(139, 222, 211, 0.22);
+  border-radius: 0.85rem;
+  color: #86e1d1;
+  background: rgba(121, 221, 207, 0.08);
+}
+
+.portal-login__brand-mark svg {
+  width: 1.7rem;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.portal-login__story-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 33rem;
+  margin: auto 0;
+  padding: 4rem 0;
+  animation: portal-login-enter 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.portal-login__eyebrow,
+.portal-login__form-kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0;
+  color: #81d8cb;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.portal-login__eyebrow > span {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #73e1c4;
+  box-shadow: 0 0 12px rgba(115, 225, 196, 0.7);
+}
+
+.portal-login__story-copy h1 {
+  margin: 1.2rem 0 0;
+  color: #f0f8f7;
+  font-size: clamp(3.2rem, 6vw, 5.2rem);
+  font-weight: 500;
+  letter-spacing: -0.075em;
+  line-height: 0.98;
+}
+
+.portal-login__story-copy h1 span {
+  color: #79ddcf;
+}
+
+.portal-login__story-description {
+  max-width: 28rem;
+  margin: 1.25rem 0 0;
+  color: #a9c1c7;
+  font-size: 0.96rem;
+  line-height: 1.8;
+}
+
+.portal-login__trust {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 2rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid rgba(205, 239, 238, 0.14);
+  border-radius: 0.95rem;
+  background: rgba(255, 255, 255, 0.045);
+  backdrop-filter: blur(12px);
+}
+
+.portal-login__trust-icon {
+  display: grid;
+  width: 2.4rem;
+  height: 2.4rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 0.7rem;
+  color: #82ddcf;
+  background: rgba(121, 221, 207, 0.1);
+}
+
+.portal-login__trust-icon svg {
+  width: 1.35rem;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.portal-login__trust strong,
+.portal-login__trust small {
+  display: block;
+}
+
+.portal-login__trust strong {
+  color: #eff8f7;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.portal-login__trust small {
+  margin-top: 0.2rem;
+  color: #a9c1c7;
+  font-size: 0.65rem;
+}
+
+.portal-login__art {
+  position: absolute;
+  right: 4%;
+  bottom: 10%;
+  display: grid;
+  width: clamp(10rem, 19vw, 16rem);
+  aspect-ratio: 1;
+  place-items: center;
+  opacity: 0.72;
+}
+
+.portal-login__art-orbit {
+  position: absolute;
+  border: 1px solid rgba(133, 225, 212, 0.2);
+  border-radius: 50%;
+}
+
+.portal-login__art-orbit--one {
+  inset: 0;
+}
+
+.portal-login__art-orbit--two {
+  inset: 1.1rem;
+  border-style: dashed;
+  animation: portal-login-orbit 36s linear infinite;
+}
+
+.portal-login__art-core {
+  display: grid;
+  width: 48%;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid rgba(133, 225, 212, 0.2);
+  border-radius: 1.4rem;
+  color: #8be1d2;
+  background: rgba(121, 221, 207, 0.08);
+  box-shadow: 0 0 50px rgba(72, 215, 191, 0.08);
+  transform: rotate(-8deg);
+}
+
+.portal-login__art-core svg {
+  width: 82%;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.portal-login__art-label {
+  position: absolute;
+  right: 0.25rem;
+  bottom: 12%;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid rgba(205, 239, 238, 0.16);
+  border-radius: 999px;
+  color: #b6d8d5;
+  background: rgba(8, 36, 48, 0.72);
+  font-size: 0.52rem;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+}
+
+.portal-login__story-footer {
+  position: relative;
+  z-index: 1;
+  color: #85aaa9;
+  font-size: 0.7rem;
+}
+
+.portal-login__form-side {
+  display: grid;
+  min-width: 0;
+  place-items: center;
+  padding: clamp(1.5rem, 5vw, 4rem);
+  background:
+    radial-gradient(ellipse at 50% 12%, rgba(116, 221, 207, 0.13), transparent 35%),
+    #f4f8f7;
+}
+
+.portal-login__form {
+  width: min(100%, 27rem);
+  padding: clamp(1.6rem, 4vw, 2.75rem);
+  border: 1px solid #e1ebe8;
+  border-radius: 1.4rem;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 25px 70px rgba(10, 43, 57, 0.09);
+  animation: portal-login-enter 650ms 100ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.portal-login__form-kicker {
+  color: #168f88;
+  font-size: 0.61rem;
+}
+
+.portal-login__form h2 {
+  margin: 0.85rem 0 0;
+  color: #0a2b39;
+  font-size: clamp(1.8rem, 3vw, 2.3rem);
+  font-weight: 550;
+  letter-spacing: -0.065em;
+  line-height: 1.1;
+}
+
+.portal-login__form-description {
+  margin: 0.55rem 0 1.6rem;
+  color: #718187;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.portal-login__role-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  margin-bottom: 1.45rem;
+  padding: 0.3rem;
+  border: 1px solid #e3ece9;
+  border-radius: 0.85rem;
+  background: #f4f8f7;
+}
+
+.portal-login__role-switch button {
+  min-height: 2.65rem;
+  border: 0;
+  border-radius: 0.62rem;
+  color: #64777c;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+}
+
+.portal-login__role-switch button.is-active {
+  color: #0b625f;
+  background: #fff;
+  box-shadow: 0 2px 9px rgba(10, 43, 57, 0.09);
+}
+
+.portal-login__field {
+  display: block;
+  margin-top: 1.05rem;
+  color: #29444b;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.portal-login__field > span:first-child {
+  display: block;
+  margin-bottom: 0.45rem;
+}
+
+.portal-login__field input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid #dfe8e6;
+  border-radius: 0.72rem;
+  outline: none;
+  color: #0a2b39;
+  background: #fff;
+  font-size: 0.84rem;
+  font-weight: 450;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.portal-login__field input::placeholder {
+  color: #a2afb1;
+}
+
+.portal-login__field input:focus {
+  border-color: #58bcb0;
+  box-shadow: 0 0 0 3px rgba(22, 143, 136, 0.1);
+}
+
+.portal-login__password {
+  position: relative;
+  display: block;
+}
+
+.portal-login__password input {
+  padding-right: 4.2rem;
+}
+
+.portal-login__password button {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  padding: 0.35rem 0;
+  border: 0;
+  color: #168f88;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  transform: translateY(-50%);
+}
+
+.portal-login__submit {
+  display: flex;
+  width: 100%;
+  min-height: 3.15rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  margin-top: 1.55rem;
+  padding: 0.75rem 1rem 0.75rem 1.2rem;
+  border: 1px solid rgba(22, 143, 136, 0.22);
+  border-radius: 0.78rem;
+  color: #fff;
+  background: linear-gradient(115deg, #117c77, #168f88 62%, #239f93);
+  box-shadow: 0 10px 24px rgba(22, 143, 136, 0.16);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 650;
+  transition: transform 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+}
+
+.portal-login__submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(22, 143, 136, 0.24);
+}
+
+.portal-login__submit:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+.portal-login__submit svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.portal-login__secure-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin: 1.25rem 0 0;
+  color: #829194;
+  font-size: 0.68rem;
+}
+
+.portal-login__secure-note span {
+  display: grid;
+  width: 1rem;
+  height: 1rem;
+  place-items: center;
+  border-radius: 50%;
+  color: #168f88;
+  background: #e8f6f2;
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+
+.portal-login a:focus-visible,
+.portal-login button:focus-visible {
+  outline: 2px solid #168f88;
+  outline-offset: 3px;
+}
+
+@keyframes portal-login-enter {
+  from {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes portal-login-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 860px) {
+  .portal-login {
+    grid-template-columns: minmax(0, 0.85fr) minmax(22rem, 1.15fr);
+  }
+
+  .portal-login__story {
+    padding: 2rem;
+  }
+
+  .portal-login__art {
+    right: -1rem;
+    bottom: 5%;
+  }
+
+  .portal-login__story-copy h1 {
+    font-size: clamp(2.8rem, 6vw, 4rem);
+  }
+}
+
+@media (max-width: 680px) {
+  .portal-login {
+    min-height: 100vh;
+    grid-template-columns: 1fr;
+  }
+
+  .portal-login__story {
+    min-height: 17rem;
+    padding: 1.5rem;
+  }
+
+  .portal-login__story-copy {
+    margin: 2.7rem 0 1rem;
+    padding: 0;
+  }
+
+  .portal-login__story-copy h1 {
+    font-size: clamp(2.55rem, 10vw, 3.5rem);
+  }
+
+  .portal-login__story-description {
+    max-width: 23rem;
+    font-size: 0.84rem;
+  }
+
+  .portal-login__trust,
+  .portal-login__story-footer,
+  .portal-login__art {
+    display: none;
+  }
+
+  .portal-login__form-side {
+    padding: 1.5rem 1rem 2rem;
+  }
+
+  .portal-login__form {
+    width: min(100%, 28rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-login__story-copy,
+  .portal-login__form,
+  .portal-login__art-orbit--two {
+    animation: none;
+  }
+
+  .portal-login__role-switch button,
+  .portal-login__field input,
+  .portal-login__submit {
+    transition: none;
+  }
+}

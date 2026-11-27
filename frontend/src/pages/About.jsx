@@ -1,44 +1,128 @@
-import React from 'react'
-import { assets } from '../assets/assets'
+import { Link } from 'react-router-dom'
+import aboutDigitalCare from '../assets/about-digital-care-unsplash.jpg'
+import './About.css'
+
+const values = [
+  {
+    number: '01',
+    title: 'Make the first step easier',
+    description:
+      'Find a doctor and book a visit without making healthcare feel like another chore.',
+  },
+  {
+    number: '02',
+    title: 'Put people before process',
+    description:
+      'A thoughtful experience should feel clear, calm, and respectful of your time.',
+  },
+  {
+    number: '03',
+    title: 'Keep care within reach',
+    description:
+      'Bring helpful choices together so you can focus on what matters: feeling well.',
+  },
+]
 
 const About = () => {
   return (
-    <div>
-
-      <div className='text-center text-2xl pt-10 text-gray-500'>
-        <p>ABOUT <span className='text-gray-700 font-medium'>US</span></p>
-      </div>
-
-      <div className='my-10 flex flex-col md:flex-row gap-12'>
-        <img className='w-full md:max-w-[360px]' src={assets.about_image} alt="" />
-        <div className='flex flex-col justify-center gap-6 md:w-2/4 text-sm text-gray-600'>
-          <p>Welcome to Prescripto, your trusted partner in managing your healthcare needs conveniently and efficiently. At Prescripto, we understand the challenges individuals face when it comes to scheduling doctor appointments and managing their health records.</p>
-          <p>Prescripto is committed to excellence in healthcare technology. We continuously strive to enhance our platform, integrating the latest advancements to improve user experience and deliver superior service. Whether you're booking your first appointment or managing ongoing care, Prescripto is here to support you every step of the way.</p>
-          <b className='text-gray-800'>Our Vision</b>
-          <p>Our vision at Prescripto is to create a seamless healthcare experience for every user. We aim to bridge the gap between patients and healthcare providers, making it easier for you to access the care you need, when you need it.</p>
+    <main className="pulse-about">
+      <section className="pulse-about__hero" aria-labelledby="pulse-about-title">
+        <div className="pulse-about__intro">
+          <p className="pulse-about__eyebrow">
+            <span aria-hidden="true" />
+            THE STORY BEHIND PULSEHUB
+          </p>
+          <h1 id="pulse-about-title">
+            Better care,
+            <br />
+            <span>without the runaround.</span>
+          </h1>
+          <p className="pulse-about__lead">
+            Finding the right doctor should feel reassuring, not overwhelming.
+            PulseHub makes it easier to explore your options and take the next
+            step with confidence.
+          </p>
+          <div className="pulse-about__actions">
+            <Link to="/doctors" className="pulse-about__primary">
+              Find your doctor
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4 10h12m-5-5 5 5-5 5" />
+              </svg>
+            </Link>
+            <a className="pulse-about__secondary" href="#our-approach">
+              Get to know us
+            </a>
+          </div>
         </div>
-      </div>
 
-      <div className='text-xl my-4'>
-        <p>WHY <span className='text-gray-700 font-semibold'>CHOOSE US</span></p>
-      </div>
+        <div className="pulse-about__visual">
+          <img
+            src={aboutDigitalCare}
+            alt="A doctor using a mobile phone, representing connected digital care"
+            className="pulse-about__photo"
+          />
+          <div className="pulse-about__image-label">
+            <span aria-hidden="true" />
+            CARE, CONNECTED
+          </div>
+          <div className="pulse-about__image-note">
+            <span className="pulse-about__note-mark" aria-hidden="true">
+              +
+            </span>
+            <span>
+              <strong>Healthcare, made more human</strong>
+              <small>Here for your next step</small>
+            </span>
+          </div>
+        </div>
+      </section>
 
-      <div className='flex flex-col md:flex-row mb-20'>
-        <div className='border px-10 md:px-16 py-8 sm:py-16 flex flex-col gap-5 text-[15px] hover:bg-primary hover:text-white transition-all duration-300 text-gray-600 cursor-pointer'>
-          <b>EFFICIENCY:</b>
-          <p>Streamlined appointment scheduling that fits into your busy lifestyle.</p>
+      <section
+        className="pulse-about__approach"
+        id="our-approach"
+        aria-labelledby="pulse-about-approach-title"
+      >
+        <p className="pulse-about__section-label">A MORE HUMAN WAY TO GET CARE</p>
+        <div>
+          <h2 id="pulse-about-approach-title">
+            Your health is personal.
+            <br />
+            Getting care should be, too.
+          </h2>
+          <p>
+            We bring doctor discovery and appointment booking into one simple
+            experience. So whether you are planning a routine check-up or looking
+            for help today, you can spend less time figuring out where to start
+            and more time focusing on yourself.
+          </p>
         </div>
-        <div className='border px-10 md:px-16 py-8 sm:py-16 flex flex-col gap-5 text-[15px] hover:bg-primary hover:text-white transition-all duration-300 text-gray-600 cursor-pointer'>
-          <b>CONVENIENCE:</b>
-          <p>Access to a network of trusted healthcare professionals in your area.</p>
-        </div>
-        <div className='border px-10 md:px-16 py-8 sm:py-16 flex flex-col gap-5 text-[15px] hover:bg-primary hover:text-white transition-all duration-300 text-gray-600 cursor-pointer'>
-          <b>PERSONALIZATION:</b>
-          <p>Tailored recommendations and reminders to help you stay on top of your health.</p>
-        </div>
-      </div>
+      </section>
 
-    </div>
+      <section className="pulse-about__values" aria-labelledby="pulse-about-values-title">
+        <div className="pulse-about__values-heading">
+          <p className="pulse-about__section-label">WHAT MATTERS TO US</p>
+          <h2 id="pulse-about-values-title">
+            Good care starts
+            <br />
+            with a better experience.
+          </h2>
+        </div>
+        <div className="pulse-about__value-list">
+          {values.map((value) => (
+            <article className="pulse-about__value" key={value.number}>
+              <span className="pulse-about__value-number">{value.number}</span>
+              <div>
+                <h3>{value.title}</h3>
+                <p>{value.description}</p>
+              </div>
+              <span className="pulse-about__value-arrow" aria-hidden="true">
+                ↗
+              </span>
+            </article>
+          ))}
+        </div>
+      </section>
+    </main>
   )
 }
 

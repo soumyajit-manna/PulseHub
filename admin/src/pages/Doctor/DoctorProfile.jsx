@@ -1,103 +1,253 @@
-import React from 'react'
-import { useContext } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { AppContext } from '../../context/AppContext'
-import { useEffect } from 'react'
 import { DoctorContext } from '../../context/DoctorContext'
-import { useState } from 'react'
-import axios from 'axios'
-import { toast } from 'react-toastify'
+import './DoctorPages.css'
+
+const getInitials = (name = '') => name
+  .split(/\s+/)
+  .filter(Boolean)
+  .slice(0, 2)
+  .map((part) => part[0])
+  .join('')
+  .toUpperCase() || 'DR'
 
 const DoctorProfile = () => {
+  const {
+    dToken,
+    profileData,
+    getProfileData,
+    profileLoading,
+    profileError,
+    updateDoctorProfile,
+    profileUpdating,
+  } = useContext(DoctorContext)
+  const { currency } = useContext(AppContext)
+  const [isEditing, setIsEditing] = useState(false)
+  const [draft, setDraft] = useState(null)
+  const [formError, setFormError] = useState('')
 
-    const { dToken, profileData, setProfileData, getProfileData, backendUrl } = useContext(DoctorContext)
-    const { currency } = useContext(AppContext)
+  useEffect(() => {
+    if (dToken) getProfileData()
+  }, [dToken, getProfileData])
 
-    const [isEdit, setIsEdit] = useState(false)
+  const beginEditing = () => {
+    setDraft({
+      fees: profileData.fees ?? '',
+      address: {
+        line1: profileData.address?.line1 || '',
+        line2: profileData.address?.line2 || '',
+      },
+      available: Boolean(profileData.available),
+    })
+    setFormError('')
+    setIsEditing(true)
+  }
 
-    const updateProfile = async () => {
-        try {
+  const cancelEditing = () => {
+    setIsEditing(false)
+    setDraft(null)
+    setFormError('')
+  }
 
-            const updateData = {
-                address: profileData.address,
-                fees: profileData.fees,
-                available: profileData.available
-            }
-
-            const { data } = await axios.post(backendUrl + '/api/doctor/update-profile', updateData, { headers: { dToken } })
-
-            if (data.success) {
-                toast.success(data.message)
-                setIsEdit(false)
-                getProfileData()
-            } else {
-                toast.error(data.message)
-            }
-        } catch (error) {
-            toast.error(error.message)
-            console.log(error)
-        }
+  const handleSave = async (event) => {
+    event.preventDefault()
+    const fees = Number(draft.fees)
+    if (!Number.isFinite(fees) || fees <= 0) {
+      setFormError('Please enter a consultation fee greater than zero.')
+      return
     }
 
-    useEffect(() => {
-        if (dToken) {
-            getProfileData()
-        }
-    }, [dToken])
+    setFormError('')
+    const updated = await updateDoctorProfile({
+      fees,
+      address: draft.address,
+      available: draft.available,
+    })
+    if (updated) {
+      setIsEditing(false)
+      setDraft(null)
+    }
+  }
 
-    return profileData && (
-        <div>
-
-            <div className='flex flex-col gap-4 m-5'>
-
-                <div>
-                    <img className='bg-primary/80 w-full sm:max-w-64 rounded-lg' src={profileData.image} alt="" />
-                </div>
-
-                <div className='flex-1 border border-stone-100 rounded-lg p-8 py-7 bg-white'>
-
-                    {/* ----- Doc Info: name, degree, experience ----- */}
-                    <p className='flex items-center gap-2 text-3xl font-medium text-gray-700'>{profileData.name}</p>
-                    <div className='flex items-center gap-2 mt-1 text-gray-600'>
-                        <p>{profileData.degree} - {profileData.speciality}</p>
-                        <button className='py-0.5 px-2 border text-xs rounded-full'>{profileData.experience}</button>
-                    </div>
-
-                    {/* ----- Doc About ----- */}
-                    <div>
-                        <p className='flex items-center gap-1 text-sm font-medium text-neutral-800 mt-3'>About:</p>
-                        <p className='text-sm text-gray-600 max-w-[700px] mt-1'>{profileData.about}</p>
-                    </div>
-
-                    <p className='text-gray-600 font-medium mt-4'>
-                        Appointment fee:&nbsp; <span className='text-gray-800'>{currency} {isEdit ? <input className='bg-gray-50 border rounded' type="number" onChange={(e) => setProfileData(prev => ({ ...prev, fees: e.target.value }))} value={profileData.fees} /> : profileData.fees}</span>
-                    </p>
-
-                    <div className='flex gap-2 py-2'>
-                        <p>Address:</p>
-                        <p className='text-sm'>
-                            {isEdit ? <input className='bg-gray-50 border rounded' type="text" onChange={(e) => setProfileData(prev => ({ ...prev, address: { ...prev.address, line1: e.target.value } }))} value={profileData.address.line1} /> : profileData.address.line1}
-                            <br />
-                            {isEdit ? <input className='bg-gray-50 border rounded mt-1 ' type="text" onChange={(e) => setProfileData(prev => ({ ...prev, address: { ...prev.address, line2: e.target.value } }))} value={profileData.address.line2} /> : profileData.address.line2}
-                        </p>
-                    </div>
-
-                    <div className='flex gap-1 pt-2'>
-                        <input className='cursor-pointer' onChange={() => isEdit && setProfileData(prev => ({ ...prev, available: !prev.available }))} checked={profileData.available} type="checkbox" name='' id='' />
-                        <label htmlFor="">Available</label>
-                    </div>
-
-                    {
-                        isEdit
-                            ? <button onClick={updateProfile} className='px-4 py-1 border border-primary text-sm rounded-full mt-5 hover:bg-primary hover:text-white transition-all '>Save</button>
-                            : <button onClick={() => setIsEdit(true)} className='px-4 py-1 border border-primary text-sm rounded-full mt-5 hover:bg-primary hover:text-white transition-all '>Edit</button>
-                    }
-
-
-                </div>
-            </div>
-
+  if (!profileData && profileLoading) {
+    return (
+      <main className="doctor-page">
+        <div className="doctor-state" role="status">
+          <span className="doctor-spinner" aria-hidden="true" />
+          <strong>Loading your professional profile</strong>
+          <span>Your practice information will be ready in a moment.</span>
         </div>
+      </main>
     )
+  }
+
+  if (!profileData && profileError) {
+    return (
+      <main className="doctor-page">
+        <div className="doctor-state doctor-state--error" role="alert">
+          <span className="doctor-state__icon" aria-hidden="true">!</span>
+          <strong>We couldn&apos;t load your profile.</strong>
+          <span>Check your connection and try again.</span>
+          <button className="doctor-page__button doctor-page__button--primary" type="button" onClick={getProfileData}>
+            Load profile
+          </button>
+        </div>
+      </main>
+    )
+  }
+
+  if (!profileData) return null
+
+  const address = [profileData.address?.line1, profileData.address?.line2].filter(Boolean).join(', ')
+
+  return (
+    <main className="doctor-page">
+      <header className="doctor-page__hero">
+        <div className="doctor-page__hero-copy">
+          <p className="doctor-page__eyebrow"><span aria-hidden="true" /> YOUR PROFESSIONAL PRESENCE</p>
+          <h1>Your profile, your practice.</h1>
+          <p>Keep the details patients see accurate, welcoming, and up to date.</p>
+        </div>
+        <div className="doctor-page__hero-actions">
+          <button
+            className="doctor-page__button doctor-page__button--light"
+            type="button"
+            onClick={getProfileData}
+            disabled={profileLoading || isEditing}
+          >
+            <svg viewBox="0 0 20 20"><path d="M16.5 8a6.5 6.5 0 0 0-11.2-2L3.5 8m0-4v4h4m-4 4a6.5 6.5 0 0 0 11.2 2l1.8-2m0 4v-4h-4" /></svg>
+            {profileLoading ? 'Refreshing…' : 'Refresh profile'}
+          </button>
+        </div>
+      </header>
+
+      {profileError && (
+        <div className="doctor-inline-alert" role="status">
+          <span>We couldn&apos;t refresh your profile. Showing the details loaded earlier.</span>
+          <button type="button" onClick={getProfileData}>Refresh profile</button>
+        </div>
+      )}
+
+      <div className="doctor-profile-grid">
+        <section className="doctor-profile-card" aria-label="Doctor identity">
+          <div className="doctor-profile-card__avatar">
+            <span>{getInitials(profileData.name)}</span>
+            {profileData.image && (
+              <img src={profileData.image} alt="" onError={(event) => { event.currentTarget.style.display = 'none' }} />
+            )}
+          </div>
+          <h2>{profileData.name || 'Doctor profile'}</h2>
+          <p className="doctor-profile-card__specialty">{profileData.speciality || 'Specialty not listed'}</p>
+          <p className="doctor-profile-card__email">{profileData.email || 'Email not provided'}</p>
+          <div className="doctor-profile-card__credentials">
+            <span>{profileData.degree || 'Degree not listed'}</span>
+            <span>{profileData.experience || 'Experience not listed'}</span>
+          </div>
+          <span className={`doctor-status doctor-status--${profileData.available ? 'available' : 'unavailable'}`}>
+            {profileData.available ? 'Available for bookings' : 'Bookings paused'}
+          </span>
+        </section>
+
+        <section className="doctor-profile-details" aria-labelledby="doctor-practice-details">
+          <header className="doctor-profile-details__header">
+            <div>
+              <p className="doctor-panel__eyebrow">PATIENT-FACING INFORMATION</p>
+              <h2 id="doctor-practice-details">Practice details</h2>
+            </div>
+            {!isEditing && (
+              <button className="doctor-page__button doctor-page__button--quiet" type="button" onClick={beginEditing}>
+                <svg viewBox="0 0 20 20"><path d="m13.5 4.5 2 2M4 16l3.8-.8 8.5-8.5a1.4 1.4 0 0 0-2-2l-8.5 8.5L5 17h11" /></svg>
+                Edit details
+              </button>
+            )}
+          </header>
+
+          {isEditing ? (
+            <form className="doctor-profile-edit-form" onSubmit={handleSave}>
+              <label>
+                Consultation fee ({currency})
+                <input
+                  type="number"
+                  min="1"
+                  step="1"
+                  required
+                  value={draft.fees}
+                  onChange={(event) => setDraft((current) => ({ ...current, fees: event.target.value }))}
+                />
+              </label>
+              <div className="doctor-profile-edit-form__address">
+                <label>
+                  Address line 1
+                  <input
+                    type="text"
+                    required
+                    value={draft.address.line1}
+                    onChange={(event) => setDraft((current) => ({
+                      ...current,
+                      address: { ...current.address, line1: event.target.value },
+                    }))}
+                  />
+                </label>
+                <label>
+                  Address line 2
+                  <input
+                    type="text"
+                    value={draft.address.line2}
+                    onChange={(event) => setDraft((current) => ({
+                      ...current,
+                      address: { ...current.address, line2: event.target.value },
+                    }))}
+                  />
+                </label>
+              </div>
+              <label className="doctor-profile-edit-form__availability">
+                <input
+                  type="checkbox"
+                  checked={draft.available}
+                  onChange={(event) => setDraft((current) => ({ ...current, available: event.target.checked }))}
+                />
+                Accepting new appointments
+              </label>
+              {formError && <p className="doctor-profile-form-error" role="alert">{formError}</p>}
+              <div className="doctor-profile-edit-form__actions">
+                <button className="doctor-page__button doctor-page__button--quiet" type="button" onClick={cancelEditing}>
+                  Discard
+                </button>
+                <button className="doctor-page__button doctor-page__button--primary" type="submit" disabled={profileUpdating}>
+                  {profileUpdating ? 'Saving…' : 'Save changes'}
+                </button>
+              </div>
+            </form>
+          ) : (
+            <div className="doctor-profile-details__body">
+              <div className="doctor-profile-detail">
+                <span>Consultation fee</span>
+                <strong>{currency}{Number(profileData.fees || 0).toLocaleString('en-IN')} / visit</strong>
+              </div>
+              <div className="doctor-profile-detail">
+                <span>Clinic address</span>
+                <strong>{address || 'Address not provided'}</strong>
+              </div>
+              <div className="doctor-profile-detail">
+                <span>Booking status</span>
+                <strong>{profileData.available ? 'Accepting appointments' : 'Not accepting appointments'}</strong>
+              </div>
+              <div className="doctor-profile-detail">
+                <span>Specialty</span>
+                <strong>{profileData.speciality || 'Not listed'}</strong>
+              </div>
+            </div>
+          )}
+        </section>
+
+        <section className="doctor-profile-about" aria-labelledby="doctor-about-title">
+          <p className="doctor-panel__eyebrow">A NOTE FOR YOUR PATIENTS</p>
+          <h2 id="doctor-about-title">About your care</h2>
+          <p>{profileData.about || 'Add a short introduction to help patients get to know your approach to care.'}</p>
+        </section>
+      </div>
+    </main>
+  )
 }
 
 export default DoctorProfile

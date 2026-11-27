@@ -1,42 +1,75 @@
-import React, { useContext, useEffect, useState } from 'react'
+import { useContext, useMemo } from 'react'
+import { Link, useParams } from 'react-router-dom'
 import { AppContext } from '../context/AppContext'
-import { useNavigate } from 'react-router-dom'
+import './RelatedDoctors.css'
 
+const RelatedDoctors = () => {
+  const { docId } = useParams()
+  const { doctors } = useContext(AppContext)
+  const speciality = doctors.find((doctor) => doctor._id === docId)?.speciality
 
-const RelatedDoctors = ({ speciality, docId }) => {
+  const relatedDoctors = useMemo(
+    () => speciality
+      ? doctors.filter((doctor) => doctor.speciality === speciality && doctor._id !== docId)
+      : [],
+    [doctors, docId, speciality]
+  )
 
-    const { doctors } = useContext(AppContext)
-    const navigate = useNavigate()
+  if (!relatedDoctors.length) return null
 
-    const [relDoc, setRelDocs] = useState([])
-
-    useEffect(() => {
-        if (doctors.length > 0 && speciality) {
-            const doctorsData = doctors.filter((doc) => doc.speciality === speciality && doc._id !== docId)
-            setRelDocs(doctorsData)
-        }
-    }, [doctors, speciality, docId])
-
-    return (
-        <div className='flex flex-col items-center gap-4 my-16 text-gray-900 md:mx-10'>
-            <h1 className='text-3xl font-medium'>Related Doctors</h1>
-            <p className='sm:w-1/3 text-center text-sm'>Simply browse through our extensive list of trusted doctors.</p>
-            <div className='w-full grid grid-cols-auto gap-4 pt-5 gap-y-6 px-3 sm:px-0'>
-                {relDoc.slice(0, 5).map((item, index) => (
-                    <div onClick={() => { navigate(`/appointment/${item._id}`); scrollTo(0, 0) }} className='border border-blue-200 rounded-xl overflow-hidden cursor-pointer hover:translate-y-[-10px] transition-all duration-500'>
-                        <img className='bg-blue-50' src={item.image} alt="" />
-                        <div className='p-4'>
-                            <div className={`flex items-center gap-2 text-sm text-center ${item.available ? 'text-green-500' : 'text-gray-500'} `}>
-                                <p className={`w-2 h-2 ${item.available ? 'bg-green-500' : 'bg-gray-500'}  rounded-full`}></p><p>{item.available ? 'Available' : 'Not Available'}</p>
-                            </div>
-                            <p className='text-gray-900 text-lg font-medium'> {item.name} </p>
-                            <p className='text-gray-600 text-sm'> {item.speciality} </p>
-                        </div>
-                    </div>
-                ))}
-            </div>
+  return (
+    <section className="related-doctors" aria-labelledby="related-doctors-title">
+      <header className="related-doctors__header">
+        <div>
+          <p className="related-doctors__eyebrow">
+            <span aria-hidden="true" />
+            MORE CARE TO EXPLORE
+          </p>
+          <h2 id="related-doctors-title">Other specialists in {speciality}</h2>
         </div>
-    )
+        <span className="related-doctors__count">
+          {String(relatedDoctors.length).padStart(2, '0')} profiles
+        </span>
+      </header>
+
+      <div className="related-doctors__grid">
+        {relatedDoctors.slice(0, 4).map((doctor, index) => (
+          <Link
+            to={`/appointment/${doctor._id}`}
+            onClick={() => window.scrollTo(0, 0)}
+            className="related-doctors__card"
+            key={doctor._id}
+            aria-label={`View ${doctor.name}'s profile and book an appointment`}
+          >
+            <div className="related-doctors__photo-wrap">
+              <img
+                src={doctor.image}
+                alt={`Portrait of ${doctor.name}`}
+                loading="lazy"
+              />
+              <span className="related-doctors__index" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <span className={`related-doctors__availability${doctor.available ? ' is-available' : ''}`}>
+                <span aria-hidden="true" />
+                {doctor.available ? 'Available' : 'Not available'}
+              </span>
+            </div>
+            <div className="related-doctors__info">
+              <span>{doctor.speciality}</span>
+              <strong>{doctor.name}</strong>
+              <span className="related-doctors__action">
+                View profile
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M4 10h12m-5-5 5 5-5 5" />
+                </svg>
+              </span>
+            </div>
+          </Link>
+        ))}
+      </div>
+    </section>
+  )
 }
 
 export default RelatedDoctors

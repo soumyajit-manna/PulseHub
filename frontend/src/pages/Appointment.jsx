@@ -1,210 +1,360 @@
-import React, { useContext, useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useContext, useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import axios from 'axios'
 import { AppContext } from '../context/AppContext'
 import { assets } from '../assets/assets'
 import RelatedDoctors from '../components/RelatedDoctors'
-import { toast } from 'react-toastify'
-import axios from 'axios'
+import { friendlyApiError, friendlyRequestError, notifications } from '../utils/notifications'
+import './Appointment.css'
 
 const Appointment = () => {
-
   const { docId } = useParams()
-  const { doctors, rupeeSymbol, backendUrl, token, getDoctorsData } = useContext(AppContext)
-  const daysOfWeek = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
-
+  const { doctors, doctorsLoading, rupeeSymbol, backendUrl, token, getDoctorsData } = useContext(AppContext)
   const navigate = useNavigate()
-
-  const [docInfo, setDocInfo] = useState(null)
-  const [docSlots, setDocSlots] = useState([])
   const [slotIndex, setSlotIndex] = useState(0)
   const [slotTime, setSlotTime] = useState('')
+  const [isBooking, setIsBooking] = useState(false)
+  const docInfo = doctors.find((doctor) => doctor._id === docId)
 
-  const fetchDocInfo = async () => {
-    const docInfo = doctors.find(doc => doc._id === docId)
-    setDocInfo(docInfo)
-  }
+  const docSlots = useMemo(() => {
+    if (!docInfo) return []
 
-  const getAvailableSlots = async () => {
-    setDocSlots([])
+    const now = new Date()
+    const days = []
 
-    //getting current date
-    let today = new Date()
+    for (let offset = 0; offset < 7; offset += 1) {
+      const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset)
+      const start = new Date(date)
+      const end = new Date(date)
 
-    for (let i = 0; i < 7; i++) {
-      //getting date with index
-      let currentDate = new Date(today)
-      currentDate.setDate(today.getDate() + i)
-
-      //setting end time of the date with index
-      let endTime = new Date()
-      endTime.setDate(today.getDate() + i)
-      endTime.setHours(21, 0, 0, 0)
-
-      // Setting hours
-      if (today.getDate() === currentDate.getDate()) {
-        currentDate.setHours(currentDate.getHours() > 10 ? currentDate.getHours() + 1 : 10)
-        currentDate.setMinutes(currentDate.getMinutes() > 30 ? 30 : 0)
+      if (offset === 0) {
+        start.setHours(Math.max(now.getHours() + 1, 10), now.getMinutes() > 30 ? 30 : 0, 0, 0)
       } else {
-        currentDate.setHours(10)
-        currentDate.setMinutes(0)
+        start.setHours(10, 0, 0, 0)
       }
 
-      let timeSlots = []
+      end.setHours(21, 0, 0, 0)
 
-      while (currentDate < endTime) {
-        let formattedTime = currentDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      const slotDate = `${date.getDate()}_${date.getMonth() + 1}_${date.getFullYear()}`
+      const bookedSlots = docInfo.slots_booked?.[slotDate] ?? []
+      const slots = []
 
-        let day = currentDate.getDate()
-        let month = currentDate.getMonth() + 1
-        let year = currentDate.getFullYear()
+      while (start < end) {
+        const time = start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
-        const slotDate = day + "_" + month + "_" + year
-        const slotTime = formattedTime
-
-        const isSlotAvailable = docInfo.slots_booked[slotDate] && docInfo.slots_booked[slotDate].includes(slotTime) ? false : true
-
-        if (isSlotAvailable) {
-          //add slot to array
-          timeSlots.push({
-            datetime: new Date(currentDate),
-            time: formattedTime
-          })
+        if (!bookedSlots.includes(time)) {
+          slots.push({ datetime: new Date(start), time })
         }
 
-        //Increment current time by 30 minutes
-        currentDate.setMinutes(currentDate.getMinutes() + 30)
+        start.setMinutes(start.getMinutes() + 30)
       }
 
-      setDocSlots(prev => ([...prev, timeSlots]))
-
+      days.push({ date, slots })
     }
-  }
+
+    return days
+  }, [docInfo])
+
+  const selectedDay = docSlots[slotIndex]
+  const selectedSlot = selectedDay?.slots.find((slot) => slot.time === slotTime)
+
+  useEffect(() => {
+    const firstAvailableDay = docSlots.findIndex((day) => day.slots.length > 0)
+    setSlotIndex(firstAvailableDay >= 0 ? firstAvailableDay : 0)
+    setSlotTime('')
+  }, [docSlots])
 
   const bookAppointment = async () => {
     if (!token) {
-      toast.warn('Login to book appointment')
-      return navigate('/login')
+      notifications.warning('Please sign in before booking an appointment.')
+      navigate('/login')
+      return
     }
+
+    if (!docInfo?.available) {
+      notifications.warning("This doctor isn't available right now. Please choose another.")
+      return
+    }
+
+    if (!selectedDay || !selectedSlot) {
+      notifications.warning('Choose an available date and time to continue.')
+      return
+    }
+
+    const { date } = selectedDay
+    const slotDate = `${date.getDate()}_${date.getMonth() + 1}_${date.getFullYear()}`
+
+    setIsBooking(true)
     try {
-      const date = docSlots[slotIndex][0].datetime
+      const { data } = await axios.post(
+        backendUrl + '/api/user/book-appointment',
+        { docId, slotDate, slotTime: selectedSlot.time },
+        { headers: { token } }
+      )
 
-      let day = date.getDate()
-      let month = date.getMonth() + 1
-      let year = date.getFullYear()
-
-      const slotDate = day + "_" + month + "_" + year
-
-      const { data } = await axios.post(backendUrl + '/api/user/book-appointment', { docId, slotDate, slotTime }, { headers: { token } })
       if (data.success) {
-        toast.success(data.message)
+        notifications.success('Your appointment has been booked.')
         getDoctorsData()
         navigate('/my-appointments')
       } else {
-        toast.error(data.message)
+        notifications.error(friendlyApiError(data.message, "We couldn't book your appointment. Please try again."))
       }
     } catch (error) {
-      console.log(error)
-      toast.error(error.message)
+      notifications.error(friendlyRequestError(error, "We couldn't book your appointment. Please try again."))
+    } finally {
+      setIsBooking(false)
     }
   }
 
-  useEffect(() => {
-    fetchDocInfo()
-  }, [doctors, docId])
+  if (doctorsLoading) {
+    return (
+      <main className="appointment-page">
+        <div className="appointment-page__loading" role="status" aria-live="polite">
+          <span className="appointment-page__spinner" aria-hidden="true" />
+          <span>
+            <strong>Preparing your appointment</strong>
+            <small>Loading doctor details and available times.</small>
+          </span>
+        </div>
+      </main>
+    )
+  }
 
-  useEffect(() => {
-    getAvailableSlots()
-  }, [docInfo])
+  if (!docInfo) {
+    return (
+      <main className="appointment-page">
+        <section className="appointment-page__not-found" role="status">
+          <span className="appointment-page__not-found-mark" aria-hidden="true">PH</span>
+          <p className="appointment-page__eyebrow">DOCTOR PROFILE</p>
+          <h1>This doctor profile is unavailable.</h1>
+          <p>Browse the directory to find another specialist.</p>
+          <Link to="/doctors" className="appointment-page__back-link">
+            Back to doctors
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4 10h12m-5-5 5 5-5 5" />
+            </svg>
+          </Link>
+        </section>
+      </main>
+    )
+  }
 
-  useEffect(() => {
-    console.log(docSlots);
-  }, [docSlots])
+  return (
+    <main className="appointment-page">
+      <nav className="appointment-page__breadcrumb" aria-label="Breadcrumb">
+        <Link to="/doctors">Doctors</Link>
+        <span aria-hidden="true">/</span>
+        <Link to={`/doctors/${encodeURIComponent(docInfo.speciality)}`}>{docInfo.speciality}</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Appointment</span>
+      </nav>
 
-  return docInfo && (
-    <div>
-      {/* ----- Doctor Details ----- */}
-
-      <div className='flex flex-col sm:flex-row gap-4'>
-
-        <div>
-          <img className='bg-primary w-full sm:max-w-72 rounded-lg' src={docInfo.image} alt="" />
+      <section className="appointment-profile" aria-labelledby="appointment-doctor-name">
+        <div className="appointment-profile__photo-panel">
+          <img
+            className="appointment-profile__photo"
+            src={docInfo.image}
+            alt={`Portrait of ${docInfo.name}`}
+          />
+          <span className="appointment-profile__photo-shade" aria-hidden="true" />
+          <span className={`appointment-profile__availability${docInfo.available ? ' is-available' : ' is-unavailable'}`}>
+            <span aria-hidden="true" />
+            {docInfo.available ? 'Accepting appointments' : 'Not available right now'}
+          </span>
+          <span className="appointment-profile__photo-label">PULSEHUB VERIFIED</span>
         </div>
 
-        {/* ----- Doc Info ----- */}
-        <div className='flex-1 border border-gray-400 rounded-lg p-8 py-7 bg-white mx-2 sm:mx-0 mt-[-80px] sm:mt-0'>
+        <div className="appointment-profile__details">
+          <p className="appointment-page__eyebrow">
+            <span aria-hidden="true" />
+            YOUR CARE, CONNECTED
+          </p>
 
-          {/* ----- Doc Info: Name & verified_icon ----- */}
-          <p className='flex items-center gap-2 text-2xl font-medium text-gray-900'>
+          <h1 id="appointment-doctor-name">
             {docInfo.name}
-            <img className='w-5' src={assets.verified_icon} alt="" />
-          </p>
+            <img src={assets.verified_icon} alt="Verified doctor" />
+          </h1>
 
-          {/* ----- Doc Info: Degree, Speciality & Experience ----- */}
-          <div className='flex items-center gap-2 text-sm mt-1 text-gray-600'>
-
-            <p>
-              {docInfo.degree} - {docInfo.speciality}
-            </p>
-            <button className='py-0.5 px-2 border text-xs rounded-full'>
-              {docInfo.experience}
-            </button>
-
+          <div className="appointment-profile__credentials">
+            <span>{docInfo.degree}</span>
+            <span className="appointment-profile__credential-separator" aria-hidden="true" />
+            <span>{docInfo.speciality}</span>
+            <span className="appointment-profile__experience">{docInfo.experience} experience</span>
           </div>
 
-          {/* ----- Doc Info: About & info_icon ----- */}
+          <div className="appointment-profile__about">
+            <h2>About</h2>
+            <p>{docInfo.about}</p>
+          </div>
+
+          <div className="appointment-profile__footer">
+            <div className="appointment-profile__fee">
+              <span>Consultation fee</span>
+              <strong>{rupeeSymbol}{docInfo.fees}</strong>
+            </div>
+            <a className="appointment-profile__jump-link" href="#booking-slots">
+              Choose a time
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M10 4v12m-5-5 5 5 5-5" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section className="appointment-booking" id="booking-slots" aria-labelledby="booking-title">
+        <div className="appointment-booking__heading">
           <div>
-
-            <p className='flex items-center gap-1 text-sm font-medium text-gray-900 mt-3'>
-              About
-              <img src={assets.info_icon} alt="" />
+            <p className="appointment-page__eyebrow">
+              <span aria-hidden="true" />
+              YOUR NEXT STEP
             </p>
-            <p className='text-sm text-gray-500 max-w-[700px] mt-1'>
-              {docInfo.about}
-            </p>
-
+            <h2 id="booking-title">Choose a time that works.</h2>
+            <p>Select a day and an available time to request your appointment.</p>
           </div>
-
-          <p className='text-gray-500 font-medium mt-4'>
-            Appointment fee:&nbsp;&nbsp;
-            <span className='text-gray-600'>
-              {rupeeSymbol}{docInfo.fees}
-            </span>
-          </p>
-
+          <span className="appointment-booking__step">01 <span>/ 02</span></span>
         </div>
 
-      </div>
-
-      {/* ----- Booking Slots ----- */}
-      <div className='sm:ml-72 sm:pl-4 mt-4 font-medium text-gray-700'>
-
-        <p>Booking slots</p>
-        <div className='flex gap-3 items-center w-full overflow-x-scroll mt-4'>
-          {
-            docSlots.length && docSlots.map((item, index) => (
-              <div onClick={() => setSlotIndex(index)} className={`text-center py-6 min-w-16 rounded-full cursor-pointer ${slotIndex === index ? 'bg-primary text-white' : 'border border-gray-200'}`} key={index}>
-                <p>{item[0] && daysOfWeek[item[0].datetime.getDay()]}</p>
-                <p>{item[0] && item[0].datetime.getDate()}</p>
+        {!docInfo.available ? (
+          <div className="appointment-booking__unavailable" role="status">
+            <span className="appointment-booking__status-dot" aria-hidden="true" />
+            <div>
+              <strong>Appointments are paused for this doctor.</strong>
+              <p>Please check back later or explore another specialist.</p>
+            </div>
+            <Link to={`/doctors/${encodeURIComponent(docInfo.speciality)}`}>Find another doctor</Link>
+          </div>
+        ) : (
+          <div className="appointment-booking__content">
+            <div className="appointment-booking__choices">
+              <div className="appointment-booking__section-title">
+                <span>01</span>
+                <strong>Select a day</strong>
+                <small>Next 7 days</small>
               </div>
-            ))
-          }
-        </div>
 
-        <div className='flex items-center gap-3 w-full overflow-x-scroll mt-4'>
-          {docSlots.length && docSlots[slotIndex].map((item, index) => (
-            <p onClick={() => setSlotTime(item.time)} className={`text-sm font-light flex-shrink-0 px-5 py-2 rounded-full cursor-pointer ${item.time === slotTime ? 'bg-primary text-white' : 'text-gray-400 border border-gray-300'}`} key={index}>
-              {item.time.toLowerCase()}
-            </p>
-          ))}
-        </div>
+              <div className="appointment-booking__days" role="group" aria-label="Available appointment days">
+                {docSlots.map(({ date, slots }, index) => {
+                  const isSelected = slotIndex === index
+                  const isToday = index === 0
 
-        <button onClick={bookAppointment} className='bg-primary text-white text-sm font-light px-14 py-3 rounded-full my-6'>Book an appointment</button>
+                  return (
+                    <button
+                      className={`appointment-booking__day${isSelected ? ' is-selected' : ''}`}
+                      type="button"
+                      key={date.toISOString()}
+                      disabled={!slots.length}
+                      onClick={() => {
+                        setSlotIndex(index)
+                        setSlotTime('')
+                      }}
+                      aria-pressed={isSelected}
+                      aria-label={`${isToday ? 'Today, ' : ''}${date.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}${slots.length ? `, ${slots.length} times available` : ', no times available'}`}
+                    >
+                      <span className="appointment-booking__day-name">
+                        {isToday ? 'TODAY' : date.toLocaleDateString(undefined, { weekday: 'short' }).toUpperCase()}
+                      </span>
+                      <strong>{date.getDate()}</strong>
+                      <span className="appointment-booking__day-month">
+                        {date.toLocaleDateString(undefined, { month: 'short' }).toUpperCase()}
+                      </span>
+                      <span className="appointment-booking__day-count">
+                        {slots.length ? `${slots.length} times` : 'Full'}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
 
-      </div>
+              <div className="appointment-booking__section-title appointment-booking__section-title--times">
+                <span>02</span>
+                <strong>Select a time</strong>
+                {selectedDay && (
+                  <small>
+                    {selectedDay.date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
+                  </small>
+                )}
+              </div>
 
-      {/* ----- Listing Related Doctors ----- */}
-      <RelatedDoctors docId={docId} speciality={docInfo.speciality} />
-    </div>
+              {selectedDay?.slots.length ? (
+                <div className="appointment-booking__times" role="group" aria-label="Available appointment times">
+                  {selectedDay.slots.map(({ time }) => (
+                    <button
+                      className={`appointment-booking__time${slotTime === time ? ' is-selected' : ''}`}
+                      type="button"
+                      key={time}
+                      onClick={() => setSlotTime(time)}
+                      aria-pressed={slotTime === time}
+                    >
+                      {time}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className="appointment-booking__no-times" role="status">
+                  No open times on this day. Choose another date to see more options.
+                </p>
+              )}
+            </div>
+
+            <aside className="appointment-booking__summary" aria-label="Appointment summary">
+              <p className="appointment-page__eyebrow">
+                <span aria-hidden="true" />
+                YOUR VISIT
+              </p>
+              <h3>Appointment summary</h3>
+
+              <div className="appointment-booking__summary-doctor">
+                <img src={docInfo.image} alt="" />
+                <div>
+                  <strong>{docInfo.name}</strong>
+                  <span>{docInfo.speciality}</span>
+                </div>
+              </div>
+
+              <div className="appointment-booking__summary-details">
+                <div>
+                  <span>Date</span>
+                  <strong>
+                    {selectedDay
+                      ? selectedDay.date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
+                      : 'Select a day'}
+                  </strong>
+                </div>
+                <div>
+                  <span>Time</span>
+                  <strong>{selectedSlot?.time ?? 'Select a time'}</strong>
+                </div>
+              </div>
+
+              <div className="appointment-booking__summary-fee">
+                <span>Consultation fee</span>
+                <strong>{rupeeSymbol}{docInfo.fees}</strong>
+              </div>
+
+              <button
+                className="appointment-booking__submit"
+                type="button"
+                onClick={bookAppointment}
+                disabled={!selectedSlot || isBooking}
+              >
+                {isBooking ? 'Booking…' : 'Book appointment'}
+                {!isBooking && (
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M4 10h12m-5-5 5 5-5 5" />
+                  </svg>
+                )}
+              </button>
+              <p className="appointment-booking__summary-note" aria-live="polite">
+                {selectedSlot ? 'Your chosen time is ready to book.' : 'Select a day and time to continue.'}
+              </p>
+            </aside>
+          </div>
+        )}
+      </section>
+
+      <RelatedDoctors />
+    </main>
   )
 }
 

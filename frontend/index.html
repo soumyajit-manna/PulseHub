@@ -2,13 +2,152 @@
 <html lang="en" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/src/assets/logo1.png" />
+    <link rel="icon" type="image/svg+xml" href="/pulsehub-icon.svg" />
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Prescripto</title>
+    <meta name="theme-color" content="#0b3944" />
+    <meta name="description" content="PulseHub helps you find care and book doctor appointments." />
+    <title>PulseHub | Care, Connected</title>
+    <style>
+      .boot-screen {
+        display: grid;
+        min-height: 100vh;
+        place-items: center;
+        background:
+          radial-gradient(ellipse at 50% 42%, rgba(116, 221, 207, 0.18), transparent 34%),
+          #f4f8f7;
+        color: #0a2b39;
+        font-family: Outfit, Arial, sans-serif;
+      }
+
+      .boot-content {
+        display: grid;
+        justify-items: center;
+        padding: 2rem;
+        text-align: center;
+      }
+
+      .boot-mark {
+        position: relative;
+        display: grid;
+        width: 4.5rem;
+        height: 4.5rem;
+        place-items: center;
+        border: 1px solid rgba(22, 143, 136, 0.15);
+        border-radius: 1.45rem;
+        background: rgba(255, 255, 255, 0.92);
+        box-shadow: 0 16px 38px rgba(10, 43, 57, 0.1);
+        animation: boot-heartbeat 1.4s ease-in-out infinite;
+      }
+
+      .boot-mark::before {
+        position: absolute;
+        border: 1px solid rgba(22, 143, 136, 0.2);
+        border-radius: inherit;
+        animation: boot-ripple 1.8s ease-out infinite;
+        content: "";
+        inset: -5px;
+      }
+
+      .boot-mark svg {
+        width: 2.35rem;
+        height: 2.35rem;
+        fill: none;
+        stroke: #168f88;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 2.4;
+      }
+
+      .boot-mark svg path {
+        stroke-dasharray: 52;
+        stroke-dashoffset: 52;
+        animation: boot-heartline 1.4s ease-in-out infinite;
+      }
+
+      .boot-brand {
+        margin: 1.15rem 0 0;
+        font-size: 1.45rem;
+        font-weight: 650;
+        letter-spacing: -0.06em;
+      }
+
+      .boot-brand span {
+        color: #168f88;
+      }
+
+      .boot-caption {
+        margin: 0.35rem 0 0;
+        color: #71858a;
+        font-size: 0.82rem;
+      }
+
+      .boot-progress {
+        width: 6rem;
+        height: 3px;
+        margin-top: 1.4rem;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #dceae7;
+      }
+
+      .boot-progress span {
+        display: block;
+        width: 40%;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #168f88, #79ddcf);
+        animation: boot-progress-slide 1.2s ease-in-out infinite;
+      }
+
+      @keyframes boot-heartbeat {
+        0%, 26%, 54%, 100% { transform: scale(1); }
+        12% { transform: scale(1.08); }
+        40% { transform: scale(1.05); }
+      }
+
+      @keyframes boot-heartline {
+        0% { stroke-dashoffset: 52; opacity: 0.45; }
+        30% { stroke-dashoffset: 0; opacity: 1; }
+        58% { stroke-dashoffset: -52; opacity: 0.75; }
+        100% { stroke-dashoffset: -52; opacity: 0.45; }
+      }
+
+      @keyframes boot-ripple {
+        0% { transform: scale(0.94); opacity: 0.7; }
+        100% { transform: scale(1.2); opacity: 0; }
+      }
+
+      @keyframes boot-progress-slide {
+        from { transform: translateX(-120%); }
+        to { transform: translateX(270%); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .boot-mark,
+        .boot-mark::before,
+        .boot-mark svg path,
+        .boot-progress span {
+          animation: none;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot-screen" role="status" aria-label="Loading PulseHub">
+        <div class="boot-content">
+          <div class="boot-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40">
+              <path d="M4 21h8l4-9 7 17 4-9h9" />
+            </svg>
+          </div>
+          <p class="boot-brand">Pulse<span>Hub</span></p>
+          <p class="boot-caption">Preparing your care experience</p>
+          <div class="boot-progress" aria-hidden="true"><span></span></div>
+        </div>
+      </div>
+    </div>
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     <script type="module" src="/src/main.jsx"></script>
   </body>

@@ -1,81 +1,88 @@
-import React from 'react'
-import { useContext } from 'react'
-import { AdminContext } from '../../context/AdminContext'
-import { useEffect } from 'react'
-import { assets } from '../../assets/assets'
-import { AppContext } from '../../context/AppContext'
+import './AdminPages.css'
 
-const Dashboard = () => {
+const workspaceSections = [
+  {
+    title: 'Appointments',
+    description: 'Keep clinic bookings and schedules organized.',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="3.5" y="5" width="17" height="16" rx="2.5" />
+        <path d="M7.5 3v4m9-4v4M3.5 10h17m-12 4h3m-3 3h7" />
+      </svg>
+    ),
+  },
+  {
+    title: 'Care team',
+    description: 'Add doctors and keep provider details current.',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="9" cy="8" r="3.5" />
+        <path d="M2.8 20a6.2 6.2 0 0 1 12.4 0m1.3-15a3.5 3.5 0 0 1 0 6.8m1.4 2.2a5.8 5.8 0 0 1 3.3 5.3" />
+      </svg>
+    ),
+  },
+  {
+    title: 'Patient activity',
+    description: 'Stay informed as patients book their care.',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M20.5 8.8c0 4.7-8.5 10-8.5 10s-8.5-5.3-8.5-10A4.3 4.3 0 0 1 12 6.5a4.3 4.3 0 0 1 8.5 2.3Z" />
+        <path d="M3 12h4l2-3 3 6 2-3h7" />
+      </svg>
+    ),
+  },
+]
 
-    const { aToken, getDashData, cancelAppointment, dashData } = useContext(AdminContext)
-    const { slotDateFormat } = useContext(AppContext)
-
-    useEffect(() => {
-        if (aToken) {
-            getDashData()
-        }
-    }, [aToken])
-    return dashData && (
-        <div className='m-5'>
-
-            <div className='flex flex-wrap gap-3'>
-
-                <div className='flex items-center gap-2 bg-white p-4 min-w-52 rounded border-2 border-gray-100 cursor-pointer hover:scale-105 transition-all'>
-                    <img className='w-14' src={assets.doctor_icon} alt="" />
-                    <div>
-                        <p className='text-xl font-semibold text-gray-600'>{dashData.doctors}</p>
-                        <p className='text-gray-400'>{dashData.doctors < 2 ? "Doctor" : "Doctors"}</p>
-                    </div>
-                </div>
-
-                <div className='flex items-center gap-2 bg-white p-4 min-w-52 rounded border-2 border-gray-100 cursor-pointer hover:scale-105 transition-all'>
-                    <img className='w-14' src={assets.appointments_icon} alt="" />
-                    <div>
-                        <p className='text-xl font-semibold text-gray-600'>{dashData.appointments}</p>
-                        <p className='text-gray-400'>{dashData.appointments < 2 ? "Appointment" : "Appointments"}</p>
-                    </div>
-                </div>
-
-                <div className='flex items-center gap-2 bg-white p-4 min-w-52 rounded border-2 border-gray-100 cursor-pointer hover:scale-105 transition-all'>
-                    <img className='w-14' src={assets.patients_icon} alt="" />
-                    <div>
-                        <p className='text-xl font-semibold text-gray-600'>{dashData.patients}</p>
-                        <p className='text-gray-400'>{dashData.patients < 2 ? "Patient" : "Patients"}</p>
-                    </div>
-                </div>
-
-            </div>
-
-            <div className='bg-white'>
-                <div className='flex items-center gap-2.5 px-4 py-4 mt-10 rounded-t border'>
-                    <img src={assets.list_icon} alt="" />
-                    <p className='font-semibold'>Latest Bookings</p>
-                </div>
-
-                <div className='pt-4 border border-t-0'>
-                    {
-                        dashData.latestAppointments.map((item, index) => (
-                            <div className='flex items-center px-6 py-3 gap-3 hover:bg-gray-100' key={index}>
-                                <img className='w-10 rounded-full' src={item.docData.image} alt="" />
-                                <div className='flex-1 text-sm'>
-                                    <p className='text-gray-800 font-medium'>{item.docData.name}</p>
-                                    <p className='text-gray-600'>{slotDateFormat(item.slotDate)}</p>
-                                </div>
-                                {
-                                    item.cancelled
-                                        ? <p className='text-red-400 text-xs font-medium'>Cancelled</p>
-                                        : item.isCompleted
-                                            ? <p className='text-green-500 text-xs font-medium'>Completed</p>
-                                            : <img onClick={() => cancelAppointment(item._id)} className='w-10 cursor-pointer' src={assets.cancel_icon} alt="" />
-                                }
-                            </div>
-                        ))
-                    }
-                </div>
-            </div>
-
+const Dashboard = () => (
+  <main className="admin-dashboard admin-dashboard--welcome">
+    <section className="admin-welcome" aria-labelledby="admin-welcome-title">
+      <div className="admin-welcome__copy">
+        <p className="admin-welcome__eyebrow"><span aria-hidden="true" /> PULSEHUB ADMIN WORKSPACE</p>
+        <h1 id="admin-welcome-title">Welcome back, administrator.</h1>
+        <p className="admin-welcome__description">
+          Your clinic&apos;s people and appointments are all within reach.
+        </p>
+        <div className="admin-welcome__prompt">
+          <span className="admin-welcome__prompt-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M12 3v18m-6-6 6 6 6-6" />
+              <path d="M5 4h14" />
+            </svg>
+          </span>
+          <span>
+            <strong>Choose a section above to get started</strong>
+            <small>Use the panel navigation to manage your clinic workspace.</small>
+          </span>
         </div>
-    )
-}
+      </div>
+      <div className="admin-welcome__art" aria-hidden="true">
+        <svg viewBox="0 0 300 240" fill="none">
+          <circle cx="162" cy="120" r="100" />
+          <circle cx="162" cy="120" r="76" />
+          <path d="M35 122h58l19-39 24 78 22-49 14 10h82" />
+        </svg>
+        <div className="admin-welcome__art-card">
+          <span className="admin-welcome__art-mark">P</span>
+          <span>
+            <strong>Clinic workspace</strong>
+            <small>Care, connected</small>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section className="admin-welcome__sections" aria-label="Workspace sections">
+      {workspaceSections.map((section) => (
+        <article className="admin-welcome-card" key={section.title}>
+          <span className="admin-welcome-card__icon">{section.icon}</span>
+          <span>
+            <strong>{section.title}</strong>
+            <small>{section.description}</small>
+          </span>
+        </article>
+      ))}
+    </section>
+  </main>
+)
 
 export default Dashboard
